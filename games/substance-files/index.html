@@ -1,0 +1,423 @@
+<title>The Substance Files</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a steel records-room desk; each screen is one photocopied file lying on it, with a clearance strip pinned on top. */
+:root{
+  color-scheme:dark;
+  --desk:#1c2327; --desk-2:#263036; --steel:#3a474f;
+  --paper:#e6ebee; --paper-2:#d5dde2; --ink:#161b1f; --ink-soft:#4a565e;
+  --stamp:#b3203f; --marker:#f2d43d; --ok:#1f7a52; --mix:#a86a08;
+  --on-desk:#dbe3e8; --on-desk-soft:#93a2ac;
+  --f-display:"Special Elite","Courier New",monospace;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--desk);color:var(--on-desk);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px);}
+.wrap{max-width:780px;margin:0 auto;padding-block:18px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+a{color:inherit}
+
+/* clearance strip */
+.strip{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
+  font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-desk-soft)}
+.strip b{color:var(--marker);font-weight:500}
+.bar{flex:1 1 120px;height:6px;background:var(--desk-2);min-width:80px}
+.bar i{display:block;height:100%;background:var(--marker);transition:width .4s}
+.back{background:none;border:1px solid var(--steel);padding:6px 12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-desk)}
+.back:hover{border-color:var(--marker);color:var(--marker)}
+
+/* the file */
+.file{background:var(--paper);color:var(--ink);padding:26px 24px 28px;position:relative;
+  box-shadow:0 1px 0 var(--paper-2),0 14px 30px rgba(0,0,0,.45)}
+.file::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(22,27,31,.022) 3px 4px)}
+.file>*{position:relative}
+.ref{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,8vw,54px);letter-spacing:.01em}
+h2{font-size:clamp(24px,5vw,32px)}
+h3{font-size:19px}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.lede{font-size:17px;max-width:62ch}
+.small{font-size:14px;color:var(--ink-soft);max-width:66ch}
+.redact{background:var(--ink);color:var(--ink);user-select:none;padding:0 .3em}
+mark{background:var(--marker);color:var(--ink);padding:0 .15em}
+
+/* hub wings */
+.wings{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wing{background:var(--desk-2);border:1px solid var(--steel);border-left:6px solid var(--marker);text-align:left;padding:16px 16px 14px;
+  display:flex;flex-direction:column;gap:6px;color:var(--on-desk)}
+.wing:hover{border-color:var(--marker);background:#2c383f}
+.wing .tab{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--marker)}
+.wing h3{font-size:21px}
+.wing p{font-size:14px;color:var(--on-desk-soft)}
+.wing .prog{font-family:var(--f-mono);font-size:12px;color:var(--on-desk);margin-top:4px}
+
+/* list rows */
+.rows{display:flex;flex-direction:column;border-top:1.5px solid var(--ink)}
+.row{background:none;border:0;border-bottom:1px solid var(--ink-soft);padding:12px 4px;text-align:left;display:flex;gap:12px;align-items:baseline;justify-content:space-between;color:var(--ink)}
+.row:hover{background:var(--paper-2)}
+.row .n{font-family:var(--f-display);font-size:20px}
+.row .c{font-size:13.5px;color:var(--ink-soft);flex:1;min-width:0}
+.row .s{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.row .s.done{color:var(--ok)}
+
+/* choices */
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--paper);border:1.5px solid var(--ink);padding:12px 14px;text-align:left;color:var(--ink);min-width:0}
+.opt:hover:not(:disabled){background:var(--marker)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.right{opacity:1;border-color:var(--ok);box-shadow:inset 6px 0 0 var(--ok)}
+.opt.wrong{opacity:1;border-color:var(--stamp);box-shadow:inset 6px 0 0 var(--stamp)}
+.opt.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stamps .opt{font-family:var(--f-display);font-size:17px;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.go{background:var(--ink);color:var(--paper);border:0;padding:12px 18px;font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;align-self:flex-start}
+.go:hover{background:var(--stamp)}
+
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:0;border-left:3px solid var(--ink);margin-left:6px;padding-left:16px}
+.tl .ev{padding:8px 0;display:flex;flex-direction:column;gap:2px}
+.tl .yr{font-family:var(--f-mono);font-size:13px;font-weight:500;color:var(--stamp);font-variant-numeric:tabular-nums}
+.tl .slot{color:var(--ink-soft);font-family:var(--f-mono);font-size:13px;padding:8px 0}
+
+/* verdict stamp */
+.verdict{display:inline-block;font-family:var(--f-display);font-size:24px;text-transform:uppercase;letter-spacing:.06em;
+  border:3px double currentColor;padding:6px 14px 2px;transform:rotate(-3deg);align-self:flex-start;animation:thud .25s ease-out}
+.verdict.DOC{color:var(--ok)} .verdict.MIX{color:var(--mix)} .verdict.NO{color:var(--stamp)}
+@keyframes thud{from{transform:rotate(-3deg) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.verdict,.opt.shake{animation:none}.bar i{transition:none}}
+.note{border-top:1.5px solid var(--ink);padding-top:12px}
+.claim{font-family:var(--f-display);font-size:clamp(20px,4.4vw,26px);line-height:1.3}
+.rec{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+dl{margin:0;display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:8px 16px}
+dt{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding-top:3px}
+dd{margin:0;min-width:0}
+@media (max-width:480px){dl{grid-template-columns:1fr;gap:2px 0}dd{margin-bottom:10px}.file{padding:22px 16px 24px}}
+.sched{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sched .opt{text-align:center;font-family:var(--f-mono);font-size:13.5px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.help{background:var(--desk-2);border:1px solid var(--steel);padding:14px 16px;font-size:14px;color:var(--on-desk-soft)}
+.help b{color:var(--on-desk);font-weight:600}
+</style>
+
+<div class="wrap">
+  <div class="strip" id="strip"></div>
+  <main id="view"></main>
+  <div class="help"><b>Need help right now?</b> If someone is unresponsive or struggling to breathe, call your local emergency number (911 in the US). US lines: Poison Control 1-800-222-1222, crisis line 988, SAMHSA treatment helpline 1-800-662-4357. This game is education, not medical or legal advice.</div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const SUBS=[
+{id:"cocaine",name:"Cocaine",cls:"Stimulant / local anesthetic",origin:"Plant: coca leaf, Andes",
+ ev:[["Ancient","Andean peoples chew coca leaves for stamina, altitude and ceremony. The leaf is mild; this goes on for thousands of years."],
+     ["1860","German chemist Albert Niemann purifies the active alkaloid from coca leaves and names it cocaine. A leaf becomes a concentrated powder."],
+     ["1884","Eye doctor Karl Koller shows cocaine numbs the eye: the first modern local anesthetic. Tonics, wines and sodas with coca follow."],
+     ["1914","The US Harrison Narcotics Tax Act restricts cocaine and opiates to medical channels, after years of racist newspaper scare stories."],
+     ["1986","The Anti-Drug Abuse Act punishes crack 100 times more harshly than powder, the same drug in a different form. Congress cut the ratio to 18:1 in 2010."]],
+ body:"Blocks the recycling (reuptake) of dopamine, norepinephrine and serotonin, so those signals stay switched on. It also blocks nerve sodium channels, which is why it numbs.",
+ why:"Energy, confidence, euphoria. Surgeons still use it as a numbing agent in some nose and throat procedures.",
+ risk:"Short high, strong urge to redose. Narrows blood vessels and strains the heart; risk rises sharply with alcohol (the body makes a third compound, cocaethylene). Street supply is often cut with other drugs, including fentanyl.",
+ legal:"US Schedule II: illegal to possess, but has accepted medical use in clinics."},
+{id:"ketamine",name:"Ketamine",cls:"Dissociative anesthetic",origin:"Lab: no plant involved",
+ ev:[["1956","Parke-Davis chemists make PCP as a new anesthetic. It works, but many patients wake up in severe delirium."],
+     ["1962","Chemist Calvin Stevens synthesizes a shorter-acting cousin of PCP. It will be named ketamine."],
+     ["1970","The FDA approves ketamine. It keeps breathing and blood pressure steadier than other anesthetics, so it is used on wounded soldiers in Vietnam."],
+     ["1999","After club use spreads, the US makes ketamine a Schedule III controlled substance."],
+     ["2019","The FDA approves esketamine nasal spray for treatment-resistant depression, given only inside certified clinics under observation."]],
+ body:"Blocks NMDA receptors, part of the brain's glutamate system. At medical doses it disconnects awareness from sensation (dissociation) without shutting down breathing the way many anesthetics do.",
+ why:"It is on the WHO list of essential medicines for surgery and emergency care, and it can lift severe depression within hours for some patients. Recreationally: a floaty, detached state.",
+ risk:"Loss of coordination and awareness makes accidents the big danger. Frequent heavy use can permanently damage the bladder. Dangerous mixed with alcohol or other depressants. Can become a habit.",
+ legal:"US Schedule III: a doctor can prescribe it. Depression treatment happens in a clinic, not at home from a street bag."},
+{id:"opioids",name:"Opioids",cls:"Depressant / painkiller",origin:"Plant: opium poppy, then lab",
+ ev:[["c. 3400 BCE","Sumerians in Mesopotamia cultivate the opium poppy. Its dried sap is medicine and intoxicant for millennia."],
+     ["c. 1804","Friedrich Serturner isolates morphine from opium: the first active ingredient ever pulled from a plant. Doses become exact, and stronger."],
+     ["1898","Bayer sells a morphine derivative as a cough remedy under a brand name: Heroin."],
+     ["1914","The Harrison Act puts opiates under federal control. Heroin is banned outright in the US ten years later."],
+     ["1996","Purdue Pharma launches OxyContin and markets it as low-risk. Prescriptions soar; the company pleads guilty to misleading the public in 2007."]],
+ body:"Bind to mu-opioid receptors, the body's own pain-and-reward switches. Pain fades and calm arrives, but the same receptors slow the brainstem's breathing signal.",
+ why:"Nothing treats severe pain better. That is why hospitals use morphine and fentanyl every day.",
+ risk:"Overdose stops breathing. Tolerance and dependence build fast. Fentanyl, about 50 times stronger than heroin, now contaminates fake pills and other street drugs. Naloxone (Narcan) reverses an opioid overdose.",
+ legal:"Mostly Schedule II (prescription); heroin is Schedule I."},
+{id:"cannabis",name:"Cannabis",cls:"Cannabinoid",origin:"Plant: Cannabis sativa",
+ ev:[["c. 500 BCE","Mourners burn high-THC cannabis in wooden braziers at tombs in the Pamir mountains: the earliest clear chemical evidence of smoking it."],
+     ["1839","Irish doctor William O'Shaughnessy brings cannabis medicine from India to Europe. Tinctures appear in pharmacies."],
+     ["1937","The Marihuana Tax Act effectively bans it in the US after a campaign by narcotics chief Harry Anslinger that leaned on racist scare stories."],
+     ["1964","Raphael Mechoulam and Yehiel Gaoni identify THC as the main psychoactive molecule."],
+     ["1996","California voters approve medical cannabis, the first US state to do so. Many states and several countries later legalize adult use."]],
+ body:"THC partly activates CB1 receptors, part of the endocannabinoid system that tunes mood, appetite, memory and pain. CBD acts differently and is not intoxicating.",
+ why:"Relaxation, altered perception, appetite. Medical uses include chemotherapy nausea and, for CBD, certain severe epilepsies.",
+ risk:"The brain keeps developing into the mid-20s, and early heavy use is linked to memory, motivation and mental health problems. High-potency products raise the risk of psychosis in vulnerable people. Impairs driving. Fatal overdose is not a realistic risk.",
+ legal:"Placed in US Schedule I in 1970; a move to Schedule III was formally proposed in 2024. State and national laws vary and keep changing, so check current rules where you live."},
+{id:"lsd",name:"LSD",cls:"Classic psychedelic",origin:"Fungus: ergot on rye, then lab",
+ ev:[["Middle Ages","Bread made from rye infected with ergot fungus poisons whole villages: burning limbs, convulsions, visions. People call it St. Anthony's Fire."],
+     ["1938","At Sandoz in Basel, Albert Hofmann makes the 25th compound in a series built from ergot's lysergic acid. He shelves it."],
+     ["1943","Hofmann absorbs a trace by accident, then takes a deliberate dose and rides his bicycle home through a changed world."],
+     ["1953","The CIA launches MKUltra, a secret program that includes giving LSD to people who never agreed to it."],
+     ["1970","The Controlled Substances Act places LSD in Schedule I. Research nearly stops for three decades."]],
+ body:"Activates serotonin 5-HT2A receptors, changing how brain regions talk to each other. Effects last 8 to 12 hours.",
+ why:"Changed perception and thinking; some describe lasting insight. Modern trials are testing it for anxiety and depression.",
+ risk:"Low physical toxicity, but a bad trip can mean panic and dangerous behavior. Can trigger lasting problems in people prone to psychosis. Blotter sold as LSD is sometimes a different, more toxic chemical.",
+ legal:"US Schedule I. Legal access is through approved research trials."},
+{id:"mdma",name:"MDMA",cls:"Empathogen / stimulant",origin:"Lab (first built from safrole, a plant oil)",
+ ev:[["1912","Merck chemists make MDMA as a step toward a blood-clotting medicine. Nobody tests it on people. It was never a diet pill; that is a myth."],
+     ["1976","Chemist Alexander Shulgin re-makes it, tries it, and introduces it to psychotherapists, who use it quietly with clients."],
+     ["1985","As 'Ecstasy' spreads through clubs, the DEA uses emergency powers to place it in Schedule I, overruling its own judge's recommendation."],
+     ["2017","The FDA grants MDMA-assisted therapy for PTSD a 'breakthrough therapy' label to speed up trials."],
+     ["2024","The FDA declines to approve MDMA-assisted therapy and asks for another large trial, citing problems in the studies."]],
+ body:"Pushes neurons to release a flood of serotonin, plus norepinephrine and dopamine. Hence the warmth, energy and the low mood a few days later.",
+ why:"Feelings of closeness and openness; that is the property therapists want to use for trauma.",
+ risk:"Overheating, especially dancing in hot rooms. Drinking far too much water is also dangerous (low blood sodium). Pills sold as MDMA often contain something else. Risky with many antidepressants.",
+ legal:"US Schedule I. Legal access is through research trials; Australia allows approved psychiatrists to prescribe it."},
+{id:"psilocybin",name:"Psilocybin",cls:"Classic psychedelic",origin:"Fungus: Psilocybe mushrooms",
+ ev:[["1500s","Spanish friars record Aztec ceremonies with mushrooms called teonanacatl, then the colonial church suppresses them. The practice goes underground."],
+     ["1957","Life magazine publishes a banker's account of a Mazatec mushroom ceremony led by healer Maria Sabina. Outsiders flood her village."],
+     ["1958","Albert Hofmann, the LSD chemist, isolates psilocybin from the mushrooms. Sandoz sells it to researchers."],
+     ["1970","Psilocybin goes into US Schedule I alongside LSD."],
+     ["2020","Oregon voters approve supervised psilocybin services for adults, following trials at Johns Hopkins and elsewhere."]],
+ body:"The body converts it to psilocin, which activates serotonin 5-HT2A receptors, like LSD but for a shorter 4 to 6 hours.",
+ why:"Ceremony for centuries. Trials now study it with therapy for depression and end-of-life distress.",
+ risk:"Frightening experiences, risky behavior while disoriented, and danger for people prone to psychosis. Picking wild mushrooms risks deadly lookalikes.",
+ legal:"US Schedule I federally. A few US states and countries allow supervised adult use."},
+{id:"amphetamines",name:"Amphetamines",cls:"Stimulant",origin:"Plant: ephedra, then lab",
+ ev:[["Ancient","Chinese medicine uses the ephedra shrub (ma huang) for breathing problems. Its active chemical, ephedrine, is a mild stimulant."],
+     ["1887","Romanian chemist Lazar Edeleanu synthesizes amphetamine in Berlin. Nobody finds a use for it for decades."],
+     ["1932","Smith, Kline &amp; French sells amphetamine as the Benzedrine inhaler for stuffy noses. People soon discover its other effects."],
+     ["1940","Armies issue stimulant pills. German troops receive millions of tablets of Pervitin, a methamphetamine brand."],
+     ["1970","Amphetamines land in US Schedule II: legal by prescription, tightly limited."]],
+ body:"Push dopamine and norepinephrine out of neurons and block their reuptake. Methamphetamine is a close chemical relative that reaches the brain faster and lasts longer.",
+ why:"Focus and wakefulness. Prescribed for ADHD and narcolepsy, where a correct dose can be calming and life-changing.",
+ risk:"Without a diagnosis and monitoring: anxiety, insomnia, heart strain and dependence. Counterfeit 'Adderall' pills sold online have contained methamphetamine or fentanyl.",
+ legal:"US Schedule II. The legal route is an evaluation and a prescription written for you."}
+];
+
+const CASES=[
+{c:"The CIA secretly gave LSD to people who never agreed to it.",h:"Sounds like a movie plot.",v:"DOC",
+ x:"Project MKUltra ran from 1953 into the 1960s and 70s. It funded experiments at universities, hospitals and prisons, and in Operation Midnight Climax agents dosed unwitting men in safehouses. CIA director Richard Helms ordered the files destroyed in 1973; about 20,000 pages survived by a filing mistake.",
+ r:"Church Committee report (1975-76); US Senate hearing on MKULTRA (1977)."},
+{c:"The CIA created crack and pushed it into Black neighborhoods on purpose.",h:"A long-running claim, revived by a 1996 newspaper series.",v:"MIX",
+ x:"What the record shows: some US-backed Contra supporters trafficked cocaine into the US, and the CIA kept working with people it knew were accused of trafficking. What it does not show: that the CIA invented crack or planned an epidemic in Black communities. The harm was real; the deliberate plot is unproven.",
+ r:"Senate 'Kerry Committee' report (1989); Gary Webb, 'Dark Alliance' (1996); CIA Inspector General report (1998)."},
+{c:"A Nixon aide admitted the War on Drugs was invented to target Black people and anti-war hippies.",h:"A quote that goes viral every few years.",v:"MIX",
+ x:"Journalist Dan Baum published the quote in 2016, saying John Ehrlichman told him this in 1994. Ehrlichman died in 1999 and his family disputes it; there is no recording. Nixon's tapes do contain racist remarks, yet his early drug budget put most money into treatment. Enforcement did fall hardest on Black Americans. The motive quote stays unverified.",
+ r:"Harper's Magazine, 'Legalize It All' (2016); Nixon White House tapes."},
+{c:"Hemp was banned because newspaper baron Hearst and the DuPont company conspired to protect their paper and nylon profits.",h:"A favorite on podcasts, including The Joe Rogan Experience.",v:"NO",
+ x:"The story comes mostly from Jack Herer's 1985 book. Historians have found little documentary evidence for a Hearst-DuPont plot. The better-documented causes: Harry Anslinger's Bureau of Narcotics campaign, anti-Mexican prejudice and sensational press. The ban was built on bad reasons, just not this one.",
+ r:"Marihuana Tax Act hearings (1937); Herer, 'The Emperor Wears No Clothes' (1985)."},
+{c:"Chemicals in the water are turning the frogs gay.",h:"Alex Jones, in a rant that became a meme.",v:"MIX",
+ x:"There is a real study underneath. In 2010 biologist Tyrone Hayes reported that atrazine, a common weedkiller, chemically feminized some male frogs in the lab. The maker disputes his work and regulators still argue over safe levels. So: a real pollution question, bent into a claim about a government plot and sexuality that the science does not support.",
+ r:"Hayes et al., PNAS (2010); EPA atrazine reviews."},
+{c:"Your brain releases a flood of DMT when you die.",h:"A regular topic on The Joe Rogan Experience.",v:"MIX",
+ x:"Psychiatrist Rick Strassman proposed the idea. Studies have found DMT in rat brains, including a rise after cardiac arrest. Nobody has shown this in humans, or that the amounts would be enough to cause visions. It is an open hypothesis, often repeated as fact.",
+ r:"Strassman, 'DMT: The Spirit Molecule' (2001); Dean et al., Scientific Reports (2019)."},
+{c:"Magic mushrooms made early humans smart: the 'stoned ape' theory.",h:"Terence McKenna's idea, popular on podcasts.",v:"NO",
+ x:"McKenna proposed in 1992 that psilocybin drove the evolution of the human brain. It is a fun idea with no fossil, genetic or archaeological evidence behind it, and effects of a drug on one animal are not inherited by its offspring. Scientists treat it as speculation.",
+ r:"McKenna, 'Food of the Gods' (1992)."},
+{c:"Bayer once sold heroin as a cough medicine, including for children.",h:"Looks like a fake vintage ad.",v:"DOC",
+ x:"Real. Bayer trademarked 'Heroin' in 1898 and marketed it as a cough suppressant and a supposedly non-addictive morphine substitute. Doctors noticed dependence within years; the US banned it in 1924.",
+ r:"Bayer advertising, 1898-1910; US Heroin Act (1924)."},
+{c:"Coca-Cola used to contain cocaine.",h:"Everyone's uncle says this.",v:"DOC",
+ x:"The 1886 formula used coca leaf extract, so early Coke had small amounts of cocaine. It was removed around 1903. The drink still uses a cocaine-free coca leaf extract, prepared by a US company with special federal permission to import the leaves.",
+ r:"US import records for coca leaf; company histories."},
+{c:"During Prohibition, the US government poisoned alcohol, and people died.",h:"Sounds too dark to be true.",v:"DOC",
+ x:"Industrial alcohol was legally 'denatured' to make it undrinkable. Bootleggers stole and re-distilled it, so in 1926 the government ordered stronger poisons added, including more methanol. Poisonings killed many drinkers; New York's medical examiner publicly blamed the policy.",
+ r:"US Treasury denaturing formulas (1926); Blum, 'The Poisoner's Handbook' (2010)."},
+{c:"Just touching fentanyl can make you overdose.",h:"Viral police bodycam videos.",v:"NO",
+ x:"Medical toxicologists say brief skin contact cannot deliver a dangerous dose; fentanyl crosses dry skin very slowly. The real danger is swallowing, snorting or injecting it, often without knowing, because it hides in fake pills and powders. The myth matters: fear of touching someone can delay help.",
+ r:"ACMT / AACT position statement (2017)."},
+{c:"The DEA's own judge ruled that marijuana is one of the safest therapeutically active substances known.",h:"Too convenient?",v:"DOC",
+ x:"In 1988 DEA administrative law judge Francis Young wrote exactly that and recommended moving cannabis out of Schedule I. The DEA's administrator rejected his recommendation. A ruling is an opinion on the evidence of the time, and it shows scheduling is a political decision as well as a scientific one.",
+ r:"In re Marijuana Rescheduling Petition, DEA Docket 86-22 (1988)."},
+{c:"Ecstasy puts holes in your brain.",h:"2000s TV specials and school assemblies.",v:"NO",
+ x:"The 'holes' were a color-scale effect on blood-flow scans, not missing tissue. A famous 2002 study claiming one night of MDMA caused severe brain damage was retracted: the lab had accidentally used methamphetamine. Real finding: heavy, repeated use is linked to changes in the serotonin system and memory.",
+ r:"Ricaurte et al., Science (2002), retracted 2003."},
+{c:"D.A.R.E., the police-in-classrooms drug program, did not reduce drug use.",h:"Millions of kids got the T-shirt.",v:"DOC",
+ x:"Multiple long-term studies found the original 'just say no' curriculum had little or no effect on whether students later used drugs. Scare tactics tend to fail once teens notice exaggerations. The program has since been rewritten.",
+ r:"Ennett et al. meta-analysis (1994); US GAO report (2003)."}
+];
+const VNAME={DOC:"Documented",MIX:"Partly true",NO:"Unsupported"};
+
+const SCHED=[
+["Heroin","I","Schedule I means: high abuse potential and no accepted medical use in the US. The UK still uses the same molecule, as diamorphine, in hospitals."],
+["Cocaine","II","Schedule II: high abuse potential but accepted medical use. Cocaine is still a legal numbing agent in surgery, so it ranks 'below' cannabis."],
+["Cannabis (as placed by Congress in 1970)","I","Congress put it in Schedule I 'temporarily' pending a commission. The Shafer Commission recommended decriminalizing possession in 1972; Nixon rejected the report."],
+["Fentanyl","II","The drug driving most overdose deaths is Schedule II, because it is a vital surgical painkiller. Schedules rank legal status, not danger."],
+["Ketamine","III","Schedule III: moderate to low dependence risk, accepted medical use. Added in 1999."],
+["Alcohol","None","Alcohol and tobacco are written out of the Controlled Substances Act by name. A 2010 expert ranking in The Lancet rated alcohol the most harmful drug overall once harm to others is counted."],
+["LSD","I","Schedule I since 1970. Low physical toxicity did not matter; 'no accepted medical use' and 1960s politics did."],
+["Xanax (alprazolam)","IV","Schedule IV: prescription with lower abuse potential on paper. In practice, dependence is common and withdrawal can be dangerous. Fake Xanax bars are a major source of fentanyl poisonings."],
+["Methamphetamine","II","Schedule II: it exists as a rarely used prescription tablet for ADHD. Same molecule as the street drug; dose, purity and supervision differ."]
+];
+const SOPT=[["I","Schedule I"],["II","Schedule II"],["III","Schedule III"],["IV","Schedule IV"],["None","Not scheduled"]];
+
+const SCEN=[
+{t:"The pill from a group chat",s:"Exams are next week. Someone in your group chat is selling 'Percs' and 'Xans' and says they are from a real pharmacy. A friend wants to split an order.",
+ o:[["Take one. Pharmacy pills are made to a standard.",0,"The problem is that you cannot tell. Counterfeit pills are pressed to look identical to real ones, and DEA lab testing has found around half or more contain a potentially lethal amount of fentanyl."],
+    ["Break one in half to be careful.",0,"Fentanyl is not spread evenly through a fake pill. One half can hold almost all of it. This feels careful but it is a coin flip."],
+    ["Pass, and tell your friend why: any pill that did not come from a pharmacy to you could be fake.",1,"This is the single most protective rule there is right now. If a friend goes ahead anyway, they should never use alone, and someone nearby should have naloxone."]]},
+{t:"Someone won't wake up",s:"At a party a friend who took something is slumped over, snoring strangely, lips turning blue. People are scared of getting in trouble and suggest letting them sleep it off.",
+ o:[["Let them sleep. They will be fine by morning.",0,"Gurgling snores and blue lips mean breathing is failing. 'Sleeping it off' is how overdoses become deaths."],
+    ["Call emergency services, give naloxone if anyone has it, roll them on their side and stay.",1,"Right. Naloxone is safe to give even if you are not sure opioids are involved. Most US states have Good Samaritan laws that protect people who call for help at an overdose."],
+    ["Put them in a cold shower.",0,"This wastes minutes and risks drowning or shock. It does nothing for breathing. Call, naloxone, recovery position."]]},
+{t:"Ketamine for depression",s:"You have felt low for months. You read that ketamine treats depression fast, and a guy at school says he can get some.",
+ o:[["Buy it and try a little at home.",0,"The clinic version works with a known dose, a screened patient and staff watching for two hours. A street bag has an unknown drug at an unknown strength, no screening and nobody there if it goes wrong."],
+    ["Tell a doctor, counselor or trusted adult how long you have felt this way, and ask what treatments fit you.",1,"This is the legal route to any medicine: an evaluation, then a prescription or a referral. Ketamine-type treatment is approved for adults when other treatments have failed. There are several other options to try first, and they work for many people."],
+    ["Say nothing. It will pass.",0,"Months of low mood deserve attention. Wanting relief is not weakness. In the US you can call or text 988 any time to talk it through."]]},
+{t:"The study drug",s:"A classmate with an ADHD prescription offers you an Adderall to pull an all-nighter.",
+ o:[["Take it. It is a real prescription, so it is safe.",0,"It is dosed for their body and diagnosis. In people without ADHD, studies show it mostly boosts confidence, not grades, and it costs you sleep, which is when memory forms."],
+    ["Skip it, sleep, and if focus is a constant struggle, ask about an ADHD evaluation.",1,"If you do have ADHD, the legal route gets you the right dose plus monitoring. Sharing prescriptions is also illegal for both of you."],
+    ["Buy 'Adderall' online instead so your classmate keeps theirs.",0,"Pills sold online without a prescription are often counterfeit and have contained methamphetamine or fentanyl."]]},
+{t:"Mixing",s:"A friend who has been drinking says they are going to take a sleeping pill a cousin gave them 'to come down'.",
+ o:[["Nothing to say. Both are legal.",0,"Legal is not the same as safe together. Alcohol, sedatives and opioids all slow breathing, and their effects stack."],
+    ["Tell them alcohol plus sedatives is one of the most common deadly combinations, and stay with them.",1,"Most fatal overdoses involve more than one substance. Knowing which combinations multiply risk matters more than knowing which single drug is 'worst'."],
+    ["Suggest an energy drink to balance it out.",0,"Stimulants hide how impaired someone is without removing the depressant. They feel soberer and are not."]]},
+{t:"Is it ever okay to use a drug as a tool?",s:"A younger cousin asks you straight: 'If drugs are just chemicals, and one could help with a problem I have, is it okay to use it?'",
+ o:[["No. Drugs are bad, end of story.",0,"That is not true, and they will stop listening once they notice. Morphine, ketamine and amphetamine are all medicines. The same molecule can heal or harm."],
+    ["Sure. It is your body, and they are all basically the same.",0,"They are not the same, and neither are people. Age, genetics, mental health, other medicines and the dose all change what a compound does to you."],
+    ["It depends on answers to real questions: what problem, what evidence, what dose and purity, who is supervising, and what your own risks are.",1,"That is how medicine decides, too. A drug is a tool when the problem is real, the evidence is good, the dose is known, someone qualified is watching, and your age and health fit. Remove those and the same compound is a gamble."]]}
+];
+
+/* ---------- STATE ---------- */
+const KEY="substance-files-v1";
+let st={xp:0,sub:{},cas:{},sch:{},scn:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.xp==="number")st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const LV=[[0,"Visitor"],[150,"Clerk"],[400,"Analyst"],[650,"Archivist"],[900,"Declassifier"]];
+const MAX=SUBS.length*50+CASES.length*20+SCHED.length*15+SCEN.length*25;
+const $=s=>document.querySelector(s);
+const view=$("#view");
+const cnt=o=>Object.keys(o).length;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gain(n){st.xp+=n;save();strip()}
+function strip(home){
+  let lv=LV[0],nx=null;for(const l of LV){if(st.xp>=l[0])lv=l;else{nx=l;break}}
+  $("#strip").innerHTML=(strip.back?'<button class="back" id="bk">&larr; Archive</button>':'<span>The Substance Files</span>')+
+   '<span>Clearance: <b>'+lv[1]+'</b></span><span class="bar" title="progress"><i style="width:'+Math.min(100,st.xp/MAX*100)+'%"></i></span><span>'+st.xp+' / '+MAX+' pts</span>';
+  const b=$("#bk");if(b)b.onclick=hub;
+}
+function show(html,back){strip.back=back!==false;strip();view.innerHTML=html;window.scrollTo(0,0)}
+function file(ref,inner){return '<section class="file"><div class="stack"><p class="ref">'+ref+'</p>'+inner+'</div></section>'}
+
+/* ---------- HUB ---------- */
+function hub(){
+  show('<div class="stack" style="gap:18px">'+file("Records room / public reading copy",
+   '<h1>The Substance Files</h1>'+
+   '<p class="lede">Every drug started as something else: a leaf, a fungus, a failed cough syrup, a chemist\'s side project. Somebody turned it into a medicine, somebody else banned it, and a lot of people told stories about why. <mark>Your job is to work out which stories hold up.</mark></p>'+
+   '<p class="small">No lectures here. A drug is a chemical compound, and what it does depends on the dose, the source, the setting and the person. Earn clearance by getting the record right.</p>')+
+   '<div class="wings">'+
+   wing("Wing A","Origins","Rebuild each drug's timeline, from plant or lab bench to law. Unlocks its body file.",cnt(st.sub)+" / "+SUBS.length+" files","origins")+
+   wing("Wing B","Case Files","Stamp each claim: documented, partly true or unsupported. Declassified programs and podcast theories.",cnt(st.cas)+" / "+CASES.length+" cases","cases")+
+   wing("Wing C","The Scheduling Desk","Guess where the law files each substance, then see how little that has to do with danger.",cnt(st.sch)+" / "+SCHED.length+" filed","sched")+
+   wing("Wing D","The Decision Room","Real situations. Pick what you would do and see what the evidence says.",cnt(st.scn)+" / "+SCEN.length+" decisions","scen")+
+   '</div><button class="back" id="src" style="align-self:flex-start">How this was sourced</button></div>',false);
+  view.querySelectorAll(".wing").forEach(b=>b.onclick=()=>({origins,cases:()=>caseAt(next(CASES,st.cas)),sched:()=>schedAt(next(SCHED,st.sch)),scen:()=>scenAt(next(SCEN,st.scn))})[b.dataset.go]());
+  $("#src").onclick=sources;
+}
+const wing=(tab,h,p,prog,go)=>'<button class="wing" data-go="'+go+'"><span class="tab">'+tab+'</span><h3>'+h+'</h3><p>'+p+'</p><span class="prog">'+prog+'</span></button>';
+const next=(arr,done)=>{for(let i=0;i<arr.length;i++)if(!(i in done))return i;return 0};
+
+/* ---------- ORIGINS ---------- */
+function origins(){
+  show(file("Wing A / index",'<h2>Origins</h2><p class="small">Pick a substance. You will get five events out of order. Tap them from earliest to latest.</p><div class="rows">'+
+   SUBS.map((s,i)=>'<button class="row" data-i="'+i+'"><span class="n">'+s.name+'</span><span class="c">'+s.origin+'</span><span class="s'+(st.sub[s.id]?' done">Filed':'">Open')+'</span></button>').join("")+'</div>'));
+  view.querySelectorAll(".row").forEach(b=>b.onclick=()=>st.sub[SUBS[b.dataset.i].id]?dossier(+b.dataset.i):playOrigin(+b.dataset.i));
+}
+function playOrigin(i){
+  const s=SUBS[i];let pos=0,clean=true;const order=shuffle(s.ev.map((e,k)=>k));
+  function draw(){
+    let tl='<div class="tl">';
+    for(let k=0;k<s.ev.length;k++)tl+=k<pos?'<div class="ev"><span class="yr">'+s.ev[k][0]+'</span><span>'+s.ev[k][1]+'</span></div>':(k===pos?'<div class="slot">&#9656; what happened '+(k?'next':'first')+'?</div>':'');
+    tl+='</div>';
+    const left=order.filter(k=>k>=pos);
+    show(file("Wing A / "+s.name+" / timeline "+pos+" of "+s.ev.length,'<h2>'+s.name+'</h2>'+tl+
+      (left.length?'<div class="opts">'+left.map(k=>'<button class="opt" data-k="'+k+'">'+s.ev[k][1]+'</button>').join("")+'</div>':'')));
+    view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(+b.dataset.k===pos){gain(clean?10:4);clean=true;pos++;if(pos===s.ev.length){st.sub[s.id]=1;save();dossier(i,true)}else draw()}
+      else{clean=false;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+    });
+  }
+  draw();
+}
+function dossier(i,fresh){
+  const s=SUBS[i];
+  show(file("Wing A / "+s.name+" / body file"+(fresh?" / unlocked":""),
+   '<h2>'+s.name+'</h2>'+
+   '<dl><dt>Class</dt><dd>'+s.cls+'</dd><dt>Comes from</dt><dd>'+s.origin+'</dd><dt>In the body</dt><dd>'+s.body+'</dd><dt>Why people use it</dt><dd>'+s.why+'</dd><dt>Risks</dt><dd>'+s.risk+'</dd><dt>Legal status</dt><dd>'+s.legal+'</dd></dl>'+
+   '<div class="note stack"><h3>Timeline</h3><div class="tl">'+s.ev.map(e=>'<div class="ev"><span class="yr">'+e[0]+'</span><span>'+e[1]+'</span></div>').join("")+'</div></div>'+
+   '<button class="go" id="nx">Back to index</button>'));
+  $("#nx").onclick=origins;
+}
+
+/* ---------- CASE FILES ---------- */
+function caseAt(i){
+  const c=CASES[i],done=st.cas[i];
+  show(file("Wing B / case "+(i+1)+" of "+CASES.length,
+   '<p class="small">'+c.h+'</p><p class="claim">&ldquo;'+c.c+'&rdquo;</p>'+
+   '<div class="stamps">'+["DOC","MIX","NO"].map(v=>'<button class="opt" data-v="'+v+'">'+VNAME[v]+'</button>').join("")+'</div><div id="out" class="stack"></div>'));
+  const reveal=pick=>{
+    view.querySelectorAll(".stamps .opt").forEach(b=>{b.disabled=true;if(b.dataset.v===c.v)b.classList.add("right");else if(b.dataset.v===pick)b.classList.add("wrong")});
+    $("#out").innerHTML='<span class="verdict '+c.v+'">'+VNAME[c.v]+'</span><p>'+c.x+'</p><p class="rec">On the record: '+c.r+'</p><button class="go" id="nx">'+(i+1<CASES.length?"Next case":"Back to archive")+'</button>';
+    $("#nx").onclick=()=>i+1<CASES.length?caseAt(i+1):hub();
+  };
+  if(done)reveal(done);
+  else view.querySelectorAll(".stamps .opt").forEach(b=>b.onclick=()=>{const v=b.dataset.v;st.cas[i]=v;if(v===c.v)gain(20);else save();reveal(v)});
+}
+
+/* ---------- SCHEDULING DESK ---------- */
+function schedAt(i){
+  const c=SCHED[i],done=st.sch[i];
+  show(file("Wing C / filing "+(i+1)+" of "+SCHED.length,
+   (i===0?'<p class="small">Since 1970 the US Controlled Substances Act has sorted drugs into five schedules. Schedule I: "no accepted medical use", banned. Schedule II: medical use, tightest prescription rules. III to V: progressively looser. A drug gets scheduled by Congress or by the DEA after a health review, and other countries follow UN treaties with similar lists.</p>':'')+
+   '<p class="ref">Where does US federal law file this?</p><h2>'+c[0]+'</h2>'+
+   '<div class="sched">'+SOPT.map(o=>'<button class="opt" data-v="'+o[0]+'">'+o[1]+'</button>').join("")+'</div><div id="out" class="stack"></div>'));
+  const reveal=pick=>{
+    view.querySelectorAll(".sched .opt").forEach(b=>{b.disabled=true;if(b.dataset.v===c[1])b.classList.add("right");else if(b.dataset.v===pick)b.classList.add("wrong")});
+    $("#out").innerHTML='<p class="note">'+c[2]+'</p><button class="go" id="nx">'+(i+1<SCHED.length?"Next filing":"Back to archive")+'</button>';
+    $("#nx").onclick=()=>i+1<SCHED.length?schedAt(i+1):hub();
+  };
+  if(done)reveal(done);
+  else view.querySelectorAll(".sched .opt").forEach(b=>b.onclick=()=>{const v=b.dataset.v;st.sch[i]=v;if(v===c[1])gain(15);else save();reveal(v)});
+}
+
+/* ---------- DECISION ROOM ---------- */
+function scenAt(i){
+  const c=SCEN[i],done=st.scn[i];
+  show(file("Wing D / decision "+(i+1)+" of "+SCEN.length,
+   '<h2>'+c.t+'</h2><p class="lede">'+c.s+'</p><div class="opts">'+c.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+o[0]+'</button>').join("")+'</div><div id="out" class="stack"></div>'));
+  const reveal=k=>{
+    view.querySelectorAll(".opts .opt").forEach((b,j)=>{b.disabled=true;if(c.o[j][1])b.classList.add("right");else if(j===k)b.classList.add("wrong")});
+    const best=c.o.find(o=>o[1]);
+    $("#out").innerHTML='<p class="note">'+c.o[k][2]+'</p>'+(c.o[k][1]?'':'<p><b>What the evidence favors:</b> '+best[0]+' '+best[2]+'</p>')+
+     (i===SCEN.length-1?'<div class="note stack"><h3>Six questions before any compound</h3><ul><li>What problem am I actually trying to solve?</li><li>What does good evidence say this does for that problem?</li><li>Do I know exactly what is in it and how much?</li><li>Who qualified is involved if it goes wrong?</li><li>What about me changes the risk: age, health, family history, other medicines?</li><li>What is the legal route, and what happens to me if I skip it?</li></ul></div>':'')+
+     '<button class="go" id="nx">'+(i+1<SCEN.length?"Next decision":"Back to archive")+'</button>';
+    $("#nx").onclick=()=>i+1<SCEN.length?scenAt(i+1):hub();
+  };
+  if(done!==undefined)reveal(done);
+  else view.querySelectorAll(".opts .opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;st.scn[i]=k;if(c.o[k][1])gain(25);else save();reveal(k)});
+}
+
+/* ---------- SOURCES ---------- */
+function sources(){
+  show(file("Appendix / method",
+   '<h2>How this was sourced</h2>'+
+   '<p>Each case file names the record it rests on: congressional reports, court and agency rulings, peer-reviewed papers and the original books or broadcasts where a theory started. "Documented" means primary records confirm it. "Partly true" means a real fact sits under a bigger claim that the records do not support. "Unsupported" means no good evidence has turned up.</p>'+
+   '<p>Good starting points for your own digging: the Church Committee reports and the 1977 Senate MKULTRA hearing (US Senate), the CIA FOIA Reading Room, the National Security Archive, DEA and FDA public dockets, the National Institute on Drug Abuse, and the WHO Model List of Essential Medicines.</p>'+
+   '<p class="small">Laws and approvals change. Legal details here describe US federal law unless stated, and should be checked against current sources. Nothing here is medical advice; decisions about any medicine belong with a clinician who knows you.</p>'+
+   '<button class="go" id="rs">Reset my progress</button>'));
+  $("#rs").onclick=()=>{st={xp:0,sub:{},cas:{},sch:{},scn:{}};save();hub()};
+}
+
+function start(d){if(d&&d.st)st=d.st;hub()}
+window.claude?.hot?.snapshot?.(()=>({st}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
