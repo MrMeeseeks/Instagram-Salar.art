@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toneform</title>
+<meta name="claude:search" content="A sound and visuals player on a black and navy screen. Press play to hear five live tones, and watch a looping animation turn a Chladni sand pattern into a note wheel, a solid, a lattice, fascia, cells and an organ. Includes a tone sphere, body map, chakras, meridians, playlists, and an overnight loop. Also: cymatics app, frequency player, sound bath.">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700&family=Inter:ital,wght@0,400;0,600;0,800;1,500&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f3f6ff;--dim:#a9b4d6;--navy:#0b1040;--line:#2c3780;--gold:#ffe08a;--cyan:#5fd0f5;--pink:#ff5c93}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1200px;margin:auto;padding:16px}
+[hidden]{display:none!important}
+#home{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.head{text-align:center}
+.pl{color:#ffbe7d;font-weight:800}
+.head h1{font-size:40px;line-height:1.1;font-weight:800}
+.tag{color:var(--cyan);font-style:italic;font-weight:500}
+.aff{color:var(--gold);font-weight:800;font-size:clamp(24px,4vw,32px);line-height:1.15;text-align:center;text-wrap:balance;text-shadow:0 0 22px #ffca4a66;min-height:2.3em;display:grid;place-items:center}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#061a4e;aspect-ratio:1/.94}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.name{position:absolute;left:16px;top:12px;font-weight:800;font-size:14px;line-height:1.3;pointer-events:none}
+.name b{display:block;font:700 20px/1.2 Bitter,serif}
+.badge{position:absolute;right:14px;top:14px;font:600 13px/1.3 "JetBrains Mono",monospace;border:1.5px solid #b9d6ff;background:#061a4ecc;pointer-events:none}
+.badge span{display:block;padding:3px 9px}.badge span+span{border-top:1.5px solid #b9d6ff}.badge span:empty{display:none}
+.over{position:absolute;inset:auto 16px 26px;text-align:center;color:var(--gold);font-weight:800;font-size:clamp(20px,3.6vw,34px);line-height:1.15;text-shadow:0 2px 12px #000,0 0 3px #000;pointer-events:none}
+.full{position:fixed;inset:0;z-index:20;border-radius:0;aspect-ratio:auto}
+.close{position:absolute;right:14px;bottom:14px;z-index:2;width:48px;height:48px;border-radius:50%;background:#0b1040;border:1px solid var(--line);display:none;place-items:center}
+.full .close{display:grid}
+.steps{display:flex;gap:4px;margin-top:4px}
+.steps button{flex:1;padding:0;display:grid;align-items:center}
+.steps i{display:block;height:6px;border-radius:3px;background:#28326e;overflow:hidden}
+.steps i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--cyan)}
+.cap{color:var(--dim);font-size:15px}
+.cap b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{padding:0 16px;border-radius:22px;background:var(--navy);border:1.5px solid var(--line);font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:#0fa3bd;border-color:#74e6f8;color:#00141c}
+#maps button[aria-pressed=true]{background:#7d1238;border-color:var(--pink);color:#fff}
+.play{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 4px}
+.play button{width:52px;height:52px;border-radius:50%;background:#12142b;display:grid;place-items:center}
+.play #pp{width:76px;height:60px;border-radius:14px;background:#1c2040;border:1.5px solid #5a659f}
+.play [aria-pressed=true]{color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}
+.seek{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+input[type=range]{accent-color:var(--cyan);width:100%;height:44px;margin:0}
+.enh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;margin:4px 0 10px;font-size:14px}
+.enh button{display:flex;gap:8px;align-items:center;border:2px solid var(--cyan);border-radius:24px;padding:0 18px;font-weight:600}
+.enh button[aria-pressed=true]{background:var(--cyan);color:#00141c}
+.tones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.tones button{background:#0a0f2c;border:2px solid #1d2757;border-radius:10px;padding:8px 2px;font-size:13px;line-height:1.35}
+.tones b{display:block;font-size:16px}
+.tones i{display:block;height:4px;border-radius:2px;margin:5px 6px 0;background:var(--c)}
+.tones button[aria-pressed=true]{border-color:var(--c)}
+.chak{font-weight:600;text-align:center;margin:0 0 10px}
+.map{background:#020617}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-top:20px}
+.org{background:linear-gradient(135deg,var(--a),#070b2a 70%);border-radius:16px;padding:16px}
+.org h2{font:700 24px/1.2 Bitter,serif}
+.org p{color:#d3dbf5;font-size:14px;margin-bottom:8px}
+.row{display:flex;align-items:center;border-top:1px solid #ffffff26}
+.row>button:first-child{flex:1;text-align:left;padding:8px 0;font-weight:600}
+.row small{display:block;font-weight:400;font-size:13px;color:#d3dbf5}
+.row .sv{width:44px;display:grid;place-items:center}.sv[aria-pressed=true]{color:var(--pink)}.sv[aria-pressed=true] svg{fill:currentColor}
+.big{background:var(--ink);color:#050a2b;font-weight:800;border-radius:24px;padding:0 20px;margin-top:8px}
+.page h1{font-size:36px;line-height:1.1;font-weight:800}
+.set{max-width:640px;display:grid;gap:22px;margin-top:20px}
+.set select{width:100%;height:48px;background:var(--navy);border:1.5px solid var(--line);border-radius:10px;padding:0 12px}
+.set label{font-weight:600;display:block}
+.set h2{font-size:20px}.set p{color:var(--dim)}
+nav{position:fixed;inset:auto 0 0;z-index:10;background:#0a0d36;display:flex;justify-content:center;border-top:2px solid;border-image:linear-gradient(90deg,#ff5a5a,#ffb347,#7fe36b,#4cc3ff,#b27cff) 1}
+nav a{flex:1;max-width:170px;color:#dfe5ff;text-decoration:none;font-size:14px;font-weight:600;display:grid;justify-items:center;gap:2px;padding:9px 0}
+nav a[aria-current]{color:var(--cyan)}
+@media(max-width:899px){#home{display:flex;flex-direction:column;gap:8px}#home>div{display:contents}.head{order:-3}.aff{order:-2;min-height:0}.l .stage{order:-1;margin:0!important}.steps{order:-1;margin:0}.play{order:-1;margin:0}.seek{order:-1}.cap{min-height:3em}.head h1{font-size:32px}main{padding-top:10px}}
+@media(max-width:600px){.badge{top:auto;right:auto;left:6px;bottom:6px;font-size:12px}.badge span{padding:0 6px}}
+@media(min-width:900px){#home{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 36px;align-items:start}.l{position:sticky;top:16px}.stage:not(.full){max-height:74vh;width:100%}.head{text-align:left}.aff{min-height:1.2em}}
+</style></head><body>
+<main>
+<section id="home">
+ <div class="l">
+  <p class="aff" id="aff"></p>
+  <div class="stage" id="st" style="margin-top:10px"><canvas id="c1" role="img" aria-label="Animated view of the track"></canvas>
+   <div class="name"><span id="on"></span><b id="vn"></b></div><div class="badge"><span id="b1"></span><span id="b2"></span></div>
+   <div class="over" id="ov" hidden></div><button class="close" id="cl" aria-label="Exit full screen"><svg class="i"><path d="M4 4l14 14M18 4L4 18"/></svg></button></div>
+  <div class="steps" id="steps"></div>
+  <p class="cap" id="cap"></p>
+  <div class="tones" id="tones"></div>
+ </div>
+ <div>
+  <div class="head"><p class="pl" id="pl"></p><h1 id="tt"></h1><p class="tag" id="tg"></p></div>
+  <div class="play">
+   <button id="pv" aria-label="Previous track"><svg class="i"><path d="M18 4L8 11l10 7zM4 4v14"/></svg></button>
+   <button id="pp" aria-label="Play"></button>
+   <button id="nx" aria-label="Next track"><svg class="i"><path d="M4 4l10 7-10 7zM18 4v14"/></svg></button>
+   <button id="lp" aria-label="Loop this track" aria-pressed="false"><svg class="i"><path d="M4 9V8a3 3 0 013-3h11M15 2l3 3-3 3M18 13v1a3 3 0 01-3 3H4M7 20l-3-3 3-3"/></svg></button>
+  </div>
+  <div class="seek"><span id="t0">0:00</span><input type="range" id="sk" min="0" max="600" value="0" aria-label="Position in track"><span>10:00</span></div>
+  <div class="enh"><button id="hp" aria-pressed="false"><svg class="i"><path d="M3 14v-3a8 8 0 0116 0v3M3 13h3v6H4a1 1 0 01-1-1zM19 13h-3v6h2a1 1 0 001-1z"/></svg>Headphones mode</button><span id="bt"></span></div>
+  <div class="chips" id="views"></div>
+  <div class="chips" style="margin:8px 0 24px"><button id="fs">Full screen</button><button id="oa" aria-pressed="false">Overlay affirmation</button><button id="nt" aria-pressed="false">Overnight</button></div>
+  <p class="chak" id="ck"></p>
+  <div class="stage map"><canvas id="c2" role="img" aria-label="Body map for the track"></canvas></div>
+  <div class="chips" id="maps" style="margin:12px 0 8px"></div>
+  <p class="cap" id="mc"></p>
+ </div>
+</section>
+<section id="frequencies" class="page" hidden><h1>Frequencies</h1><div class="list" id="fl"></div></section>
+<section id="playlists" class="page" hidden><h1>Playlists</h1><div class="list" id="ll"></div></section>
+<section id="menu" class="page" hidden><h1>Menu</h1><div class="set">
+ <div><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100"></div>
+ <div><label for="beat">Headphones mode: difference between left and right ear</label><select id="beat"><option value="10">10 Hz (alpha range)</option><option value="6">6 Hz (theta range)</option><option value="2">2 Hz (delta range)</option></select></div>
+ <div><label for="slp">Sleep timer</label><select id="slp"><option value="0">Off</option><option value="15">Stop after 15 minutes</option><option value="30">Stop after 30 minutes</option><option value="60">Stop after 1 hour</option></select></div>
+ <div><h2>About the sound</h2><p>Every tone is generated live in your browser, five at a time, on equal-tempered notes with A at 440 Hz. Headphones mode plays a slightly different pitch in each ear.</p></div>
+ <div><h2>About the pictures</h2><p>The sequence from sound to body is an artistic idea, not a record of how tissue grows. Chakras, elements and meridians come from yogic and Chinese traditions, and point positions are approximate. This is for relaxation; it does not diagnose or treat anything.</p></div>
+</div></section>
+</main>
+<nav id="nav"></nav>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body></html>
