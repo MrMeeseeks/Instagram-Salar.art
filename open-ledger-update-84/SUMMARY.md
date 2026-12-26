@@ -6,7 +6,7 @@ Backup of the previous version: `open-ledger-update-83/`
 ## Files
 - `open-ledger-update-84.html`: the whole game in one file; it also works offline.
 - `OpenLedger-html5_Update84.zip`: upload this to itch.io as the HTML5 file.
-- `Open-Ledger-Update-84.pdf`: release notes, 5 pages.
+- `Open-Ledger-Update-84.pdf`: release notes, 6 pages.
 - `RESEARCH.md`: which gameplay fits Open Ledger best, with sources.
 
 ## The research in one paragraph
@@ -42,7 +42,7 @@ A new first button on the start screen: **🌾 Seasons (turn-based)**.
 - The clock stays still during the council.
 - Projects place on all 7 kinds of land.
 - Save and continue keeps the season and score.
-- All earlier test suites were run again: see the PDF for the result.
+- All 62 earlier and new test suites pass.
 
 ## Where it is
 - Beta link: Update 84.
