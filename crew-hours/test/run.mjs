@@ -95,6 +95,22 @@ try {
   await ok('DELETE', '/api/admin/payouts/1');
   assert.equal((await state()).owed[0].cents, 30000);
 
+  // A missing rate cannot be locked in, and adding it later repairs shifts standing at $0.
+  await ok('POST', '/api/admin/workers', { name: 'Cy', pay_cents: 0, bill_cents: 0 });
+  s = await state();
+  const cy = s.workers.find((w) => w.name === 'Cy'), cyId = crypto.randomUUID();
+  const cyNow = async () => (await state()).entries.find((e) => e.id === cyId);
+  await ok('PUT', `/api/w/${cy.token}/entries/${cyId}`, shift());
+  assert.equal((await ok('POST', '/api/admin/entries/approve', { entries: [await cyNow()] })).approved, 0);
+  await ok('PUT', `/api/admin/entries/${cyId}`, shift({ worker_id: cy.id, pay_cents: 0, bill_cents: 0 }));
+  await ok('PUT', `/api/admin/workers/${cy.id}`, { name: 'Cy', pay_cents: 2000, bill_cents: 4000, active: true });
+  let c = await cyNow();
+  assert.deepEqual([c.status, c.pay_cents, c.bill_cents], ['approved', 2000, 4000]);
+  await ok('PUT', `/api/admin/workers/${cy.id}`, { name: 'Cy', pay_cents: 2500, bill_cents: 4500, active: true });
+  c = await cyNow();
+  assert.deepEqual([c.pay_cents, c.bill_cents], [2000, 4000], 'a real rate stays locked');
+  await ok('DELETE', `/api/admin/entries/${cyId}`);
+
   // Clocking in, and links that stop working.
   await ok('POST', `${bob}/timer`, { site_id: 1 });
   assert.equal((await state()).timers.length, 1);

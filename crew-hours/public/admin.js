@@ -6,11 +6,12 @@ const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
 const cents = (dollars) => Math.round(Number(dollars) * 100);
 const localDay = (iso) => day(isoDate(new Date(iso)));
 
-const view = { period: 'week', from: '', to: '', worker: 0, site: 0, showEntries: false, showPayouts: false };
+const view = { period: 'recent', from: '', to: '', worker: 0, site: 0, showEntries: false, showPayouts: false };
 let data, lastJson = '', timer;
 
 function range() {
   const t = today(), d = parseDate(t);
+  if (view.period === 'recent') return [addDays(t, -29), t];
   if (view.period === 'week') return [monday(t), addDays(monday(t), 6)];
   if (view.period === 'lastweek') return [addDays(monday(t), -7), addDays(monday(t), -1)];
   if (view.period === 'month') return [isoDate(new Date(d.getFullYear(), d.getMonth(), 1)), isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
@@ -85,10 +86,10 @@ function render() {
   const open = data.workers.length && data.sites.length;
   draw(app, html`
     <header class="bar"><div><h1>${data.settings.business || 'Crew hours'}</h1>
-      <nav aria-label="Sections"><a href="#approve">To approve${data.pending.length > 0 && ` (${data.pending.length})`}</a><a href="#hours">Hours</a><a href="#crew">Crew</a><a href="#sites">Job sites</a><a href="#billing">Client bills</a></nav>
+      <nav aria-label="Sections"><a href="#totals">Totals</a><a href="#hours">Hours</a><a href="#approve">To approve${data.pending.length > 0 && ` (${data.pending.length})`}</a><a href="#crew">Crew${noRate().length > 0 && html` ${flag}<span class="count">${noRate().length}</span>`}</a><a href="#sites">Job sites</a><a href="#billing">Client bills</a></nav>
       <button data-do="settings">Settings</button><button data-do="logout">Sign out</button></div></header>
     <main class="panel"><p id="offline" class="tag alert" hidden>No connection. The numbers below may be out of date.</p>
-      ${open ? html`${onSite()}${approve()}${hoursSection()}` : setup()}
+      ${open ? html`${totals()}${attention()}${onSite()}${hoursSection()}${approve()}` : setup()}
       ${crew()}${sites()}${billing()}</main>`);
 }
 
@@ -96,6 +97,24 @@ const setup = () => html`<section><div class="sheet pad"><h2>Set up in three ste
   <li>${data.sites.length ? 'Job site added.' : html`Add a <a href="#sites">job site</a> and the client it is for.`}</li>
   <li>${data.workers.length ? 'Crew member added.' : html`Add each <a href="#crew">crew member</a> with what you pay them and what you charge for them.`}</li>
   <li>Text each person their private link. Their hours show up here within seconds.</li></ol></div></section>`;
+
+/* ---------- Red flags for anything missing ---------- */
+
+const flag = html`<svg class="flag" viewBox="0 0 16 16" role="img" aria-label="Missing"><path d="M3 1v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 2h10l-3 3.5L14 9H4z" fill="currentColor"/></svg>`;
+const noRate = () => data.workers.filter((w) => w.active && (!w.pay_cents || !w.bill_cents));
+const missing = (w) => (!w.pay_cents && !w.bill_cents ? 'Rates missing' : !w.pay_cents ? 'Pay missing' : 'Client rate missing');
+const unnamed = (x) => x.name.includes('(change name)');
+
+function attention() {
+  const fix = (action, id, label) => html`<button data-do="${action}" data-id="${id}">${label}</button>`;
+  const rows = [];
+  const w = noRate(), s = data.sites.filter((x) => x.active && unnamed(x)), c = data.clients.filter(unnamed);
+  if (w.length) rows.push(html`<b>Hourly rate missing</b><span>Tap a name to add it.</span><div class="row">${w.map((x) => fix('edit-worker', x.id, x.name))}</div>`);
+  if (s.length) rows.push(html`<b>Job site has no name</b><span>Your crew sees this name when they start work.</span><div class="row">${s.map((x) => fix('edit-site', x.id, 'Name the job site'))}</div>`);
+  if (c.length) rows.push(html`<b>Client has no name</b><span>This name goes on their bill.</span><div class="row">${c.map((x) => fix('edit-client', x.id, 'Name the client'))}</div>`);
+  if (!data.settings.business) rows.push(html`<b>Your business name is missing</b><span>It goes on client bills and crew pages.</span><div class="row">${fix('settings', '', 'Add business name')}</div>`);
+  return rows.length > 0 && html`<section aria-label="Missing information"><div class="sheet missing">${rows.map((r) => html`<div>${flag}<div>${r}</div></div>`)}</div></section>`;
+}
 
 function onSite() {
   return html`<section aria-label="Working now"><div class="sheet live-list">${data.timers.length ? html`<b>Working now</b>${data.timers.map((t) =>
@@ -108,6 +127,7 @@ function warnings(e) {
   const all = [...new Map([...data.entries, ...data.pending].map((x) => [x.id, x])).values()]
     .filter((x) => x.worker_id === e.worker_id && x.work_date === e.work_date);
   const out = [];
+  if (!e.pay_cents || !e.bill_cents) out.push('No rate yet');
   if (sum(all, (x) => x.minutes) > 720) out.push('Over 12 hours that day');
   const span = (x) => [x.start_time, x.end_time < x.start_time ? '99:99' : x.end_time];
   const [a, b] = span(e);
@@ -129,20 +149,33 @@ const times = (e) => `${time12(e.start_time)} to ${time12(e.end_time)}${e.break_
 
 const shown = () => data.entries.filter((e) => (!view.worker || e.worker_id === view.worker) && (!view.site || e.site_id === view.site));
 
-function hoursSection() {
+const PERIODS = { recent: 'Last 30 days', week: 'This week', lastweek: 'Last week', month: 'This month', lastmonth: 'Last month', custom: 'Pick dates' };
+
+function totals() {
   const list = shown(), [from, to] = range();
   const mins = sum(list, (e) => e.minutes), pay = sum(list, (e) => cost(e.minutes, e.pay_cents)), bill = sum(list, (e) => cost(e.minutes, e.bill_cents));
-  const periods = { week: 'This week', lastweek: 'Last week', month: 'This month', lastmonth: 'Last month', custom: 'Pick dates' };
-  return html`<section id="hours"><div class="row between"><h2>Hours and costs</h2><p class="soft">${day(from)} to ${day(to)}</p></div>
-    <div class="filters"><label>Period<select data-view="period">${Object.entries(periods).map(([k, v]) => html`<option value="${k}" ${view.period === k && 'selected'}>${v}</option>`)}</select></label>
+  const label = [view.period === 'custom' ? `${day(from)} to ${day(to)}` : PERIODS[view.period], view.site && site(view.site).name, view.worker && worker(view.worker).name].filter(Boolean).join(', ');
+  return html`<section id="totals"><div class="row between"><h2>Totals</h2><p><span class="soft">${label}</span> <a href="#hours">Change</a></p></div>
+    <div class="sheet figures"><div><p class="soft">Hours worked</p><p class="big">${hours(mins)}</p></div><div><p class="soft">Client pays</p><p class="big">${money(bill)}</p></div>
+      <div><p class="soft">You pay the crew</p><p class="big">${money(pay)}</p></div><div><p class="soft">Left for you</p><p class="big">${money(bill - pay)}</p></div></div>
+    ${noCost(list)}</section>`;
+}
+
+function hoursSection() {
+  const list = shown(), [from, to] = range();
+  return html`<section id="hours"><div class="row between"><h2>Hours by job site</h2><p class="soft">${day(from)} to ${day(to)}</p></div>
+    <div class="filters"><label>Period<select data-view="period">${Object.entries(PERIODS).map(([k, v]) => html`<option value="${k}" ${view.period === k && 'selected'}>${v}</option>`)}</select></label>
       ${view.period === 'custom' && html`<label class="date">From<input type="date" data-view="from" value="${view.from}"></label><label class="date">To<input type="date" data-view="to" value="${view.to}"></label>`}
       <label>Job site<select data-view="site"><option value="0">All job sites</option>${data.sites.map((s) => html`<option value="${s.id}" ${view.site === s.id && 'selected'}>${s.name}</option>`)}</select></label>
       <label>Crew member<select data-view="worker"><option value="0">Everyone</option>${data.workers.map((w) => html`<option value="${w.id}" ${view.worker === w.id && 'selected'}>${w.name}</option>`)}</select></label>
       <button data-do="add-entry">Add hours</button><button data-do="csv" ${!list.length && 'disabled'}>Download for Excel</button></div>
-    <div class="sheet figures"><div><p class="soft">Hours worked</p><p class="big">${hours(mins)}</p></div><div><p class="soft">Client pays</p><p class="big">${money(bill)}</p></div>
-      <div><p class="soft">You pay the crew</p><p class="big">${money(pay)}</p></div><div><p class="soft">Left for you</p><p class="big">${money(bill - pay)}</p></div></div>
     <div class="sheet">${list.length ? bySite(list) : html`<p class="empty">No hours in this period.</p>`}
     ${list.length > 0 && html`<details data-entries ${view.showEntries && 'open'}><summary>See every entry (${list.length})</summary>${entriesTable(list)}</details>`}</div></section>`;
+}
+
+function noCost(list) {
+  const zero = list.filter((e) => !e.pay_cents || !e.bill_cents);
+  return zero.length > 0 && html`<p class="short">${flag}<span><b>These totals are too low.</b> ${zero.length} of ${list.length} shifts have no rate yet (${[...new Set(zero.map((e) => worker(e.worker_id).name))].join(', ')}).</span></p>`;
 }
 
 function bySite(list) {
@@ -157,7 +190,7 @@ function bySite(list) {
         <td class="num" data-l="Client pays">${money(b)}</td><td class="num" data-l="You pay">${money(p)}</td><td class="num" data-l="Left for you">${money(b - p)}</td>`;
     };
     return html`<tr class="group"><td>${s.name} <span class="soft">${client(s.client_id).name}</span></td>${cells(here, null)}</tr>
-      ${groups.map((g) => html`<tr><td class="indent">${worker(g[0].worker_id).name}</td>${cells(g, g[0].bill_cents)}</tr>`)}`;
+      ${groups.map((g) => html`<tr><td class="indent">${worker(g[0].worker_id).name} ${(!g[0].bill_cents || g.some((e) => !e.pay_cents)) && html`<button class="tag alert" data-do="edit-worker" data-id="${g[0].worker_id}">${flag}No rate</button>`}</td>${cells(g, g[0].bill_cents)}</tr>`)}`;
   })}</tbody></table>`;
 }
 
@@ -172,7 +205,7 @@ function crew() {
     <div class="sheet">${data.workers.length ? html`<table class="stack"><thead><tr><th>Name and skills</th><th class="num">You pay</th><th class="num">Client pays</th><th class="num">You owe</th><th></th></tr></thead><tbody>
     ${data.workers.map((w) => {
       const owed = data.owed.find((o) => o.worker_id === w.id);
-      return html`<tr><td><b>${w.name}</b> ${!w.active && html`<span class="tag">Not working now</span>`}<br><span class="soft small">${w.skills}</span></td>
+      return html`<tr><td><b>${w.name}</b> ${w.active === 1 && noRate().includes(w) && html`<button class="tag alert" data-do="edit-worker" data-id="${w.id}">${flag}${missing(w)}</button>`} ${!w.active && html`<span class="tag">Not working now</span>`}<br><span class="soft small">${w.skills}</span></td>
         <td class="num" data-l="You pay">${money(w.pay_cents)}/h</td><td class="num" data-l="Client pays">${money(w.bill_cents)}/h</td>
         <td class="num" data-l="You owe">${owed ? html`<span><b>${money(owed.cents)}</b> <span class="soft">for ${hours(owed.minutes)}</span></span>` : money(0)}</td>
         <td class="actions">${owed && html`<button data-do="payout" data-id="${w.id}">Mark paid</button>`} ${w.active === 1 && html`<button data-do="link" data-id="${w.id}">Send link</button>`} <button class="quiet" data-do="edit-worker" data-id="${w.id}">Change</button></td></tr>`;
@@ -215,16 +248,17 @@ function formDialog(content, submit, done) {
   return form;
 }
 const buttons = (label, extra) => html`<div class="row between"><div class="row"><button class="primary">${label}</button><button type="button" data-close>Close</button></div>${extra}</div>`;
-const rates = (pay, bill) => html`<div class="pair"><label>You pay them, per hour ($)<input type="number" inputmode="decimal" name="pay" min="0" max="1000" step="0.01" required value="${pay == null ? '' : pay / 100}"></label>
-  <label>Client pays, per hour ($)<input type="number" inputmode="decimal" name="bill" min="0" max="1000" step="0.01" required value="${bill == null ? '' : bill / 100}"></label></div>`;
+const rates = (pay, bill, need) => html`<div class="pair"><label>You pay them, per hour ($)<input type="number" inputmode="decimal" name="pay" min="0" max="1000" step="0.01" ${need && 'required'} value="${pay == null ? '' : pay / 100}"></label>
+  <label>Client pays, per hour ($)<input type="number" inputmode="decimal" name="bill" min="0" max="1000" step="0.01" ${need && 'required'} value="${bill == null ? '' : bill / 100}"></label></div>`;
 
 function workerDialog(w) {
   const form = formDialog(html`<h2>${w ? `Change ${w.name}` : 'Add crew member'}</h2>
     <label>Name<input name="name" required maxlength="80" value="${w?.name}"></label><label>Skills <span class="soft">For example framing, tiling, painting</span><input name="skills" maxlength="200" value="${w?.skills}"></label>
-    <label>Mobile number <span class="soft">Optional, for texting the link</span><input name="phone" type="tel" maxlength="40" value="${w?.phone}"></label>${rates(w?.pay_cents, w?.bill_cents)}
-    ${w && html`<p class="soft small">New rates apply to hours you have not approved yet. Approved hours keep their old rate.</p><label class="check"><input type="checkbox" name="active" ${w.active && 'checked'}>Working for me now. When this is off, their link stops working.</label>`}
+    <label>Mobile number <span class="soft">Optional, for texting the link</span><input name="phone" type="tel" maxlength="40" value="${w?.phone}"></label>${rates(w?.pay_cents || null, w?.bill_cents || null)}
+    ${w && html`<p class="soft small">New rates apply to hours you have not approved yet, and to approved hours that had no rate. Other approved hours keep their old rate.</p><label class="check"><input type="checkbox" name="active" ${w.active && 'checked'}>Working for me now. When this is off, their link stops working.</label>`}
     ${buttons('Save', w && html`<button type="button" class="quiet danger" id="relink">Replace link</button>`)}`,
   (f) => call(w ? 'PUT' : 'POST', `/api/admin/workers${w ? `/${w.id}` : ''}`, { ...f, pay_cents: cents(f.pay), bill_cents: cents(f.bill), active: !!f.active }), 'Saved');
+  if (w && !w.pay_cents) form.elements.pay.focus(); else if (w && !w.bill_cents) form.elements.bill.focus();
   const relink = $('#relink', form);
   if (relink) relink.onclick = async () => {
     if (confirm(`Make a new link for ${w.name}? The old one stops working straight away.`)
@@ -267,7 +301,7 @@ function entryDialog(e) {
     <div class="pair"><label>Crew member<select name="worker_id">${data.workers.map((w) => html`<option value="${w.id}" ${w.id === w0.id && 'selected'}>${w.name}</option>`)}</select></label><label>Job site<select name="site_id">${data.sites.map((s) => html`<option value="${s.id}" ${s.id === e?.site_id && 'selected'}>${s.name}</option>`)}</select></label></div>
     <div class="pair"><label>Date<input type="date" name="work_date" required value="${e?.work_date ?? today()}"></label><label>Unpaid break (minutes)<input type="number" name="break_min" min="0" max="600" step="1" value="${e?.break_min ?? 0}"></label></div>
     <div class="pair"><label>Started<input type="time" name="start_time" required value="${e?.start_time}"></label><label>Finished<input type="time" name="end_time" required value="${e?.end_time}"></label></div>
-    ${rates(e ? e.pay_cents : w0.pay_cents, e ? e.bill_cents : w0.bill_cents)}<label>Note<textarea name="note" rows="2" maxlength="500">${e?.note}</textarea></label><p id="sum" aria-live="polite"></p>
+    ${rates(e ? e.pay_cents : w0.pay_cents, e ? e.bill_cents : w0.bill_cents, true)}<label>Note<textarea name="note" rows="2" maxlength="500">${e?.note}</textarea></label><p id="sum" aria-live="polite"></p>
     ${buttons('Save and approve', e && html`<div class="row">${e.status === 'approved' && html`<button type="button" class="quiet" id="unapprove">Undo approval</button>`}<button type="button" class="quiet danger" id="remove">Delete</button></div>`)}`,
   (f) => call('PUT', `/api/admin/entries/${id}`, { ...f, worker_id: Number(f.worker_id), site_id: Number(f.site_id), break_min: Number(f.break_min || 0), pay_cents: cents(f.pay), bill_cents: cents(f.bill) }), 'Hours saved');
   const f = form.elements;
@@ -360,16 +394,18 @@ function downloadCsv() {
 /* ---------- Clicks ---------- */
 
 const stamp = (e) => ({ id: e.id, updated_at: e.updated_at });
-const approveThese = (button, list) => {
+const approveThese = (button, all) => {
+  const list = all.filter((e) => e.pay_cents && e.bill_cents), left = all.length - list.length;
+  if (!list.length) { workerDialog(worker(all[0].worker_id)); toast(`Add a rate for ${worker(all[0].worker_id).name} first, then approve.`, true); return; }
   let r;
   return act(button, async () => { r = await call('POST', '/api/admin/entries/approve', { entries: list.map(stamp) }); })
-    .then((ok) => ok && (r.approved === list.length ? toast(list.length === 1 ? 'Approved' : `${r.approved} approved`) : toast('Some hours were just changed by the crew. Check them again.', true)));
+    .then((ok) => ok && (r.approved === list.length ? toast(all.length === 1 ? 'Approved' : `${r.approved} approved${left ? `. ${left} left: no rate yet` : ''}`) : toast('Some hours were just changed by the crew. Check them again.', true)));
 };
 const actions = {
   settings: () => settingsDialog(),
   logout: async (b) => { if (await busy(b, () => call('POST', '/api/admin/logout'))) signIn(); },
   approve: (b, id) => approveThese(b, [entry(id)]),
-  'approve-all': (b) => { const flagged = data.pending.filter((e) => warnings(e).length).length; if (!flagged || confirm(`${flagged} of these have a warning. Approve all anyway?`)) approveThese(b, data.pending); },
+  'approve-all': (b) => { const flagged = data.pending.filter((e) => e.pay_cents && e.bill_cents && warnings(e).length).length; if (!flagged || confirm(`${flagged} of these have a warning. Approve all anyway?`)) approveThese(b, data.pending); },
   'edit-entry': (b, id) => entryDialog(entry(id)),
   'add-entry': () => entryDialog(),
   csv: downloadCsv,

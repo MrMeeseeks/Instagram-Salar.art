@@ -139,3 +139,17 @@ main.paper { max-width: 860px; margin: 28px auto 60px; background: var(--sheet);
   main.paper { margin: 0; padding: 0; border: 0; max-width: none; }
   .paper table { font-size: 12px; } tr { break-inside: avoid; }
 }
+
+/* Red flags */
+.flag { width: 16px; height: 16px; flex: none; color: #c8321f; vertical-align: -2px; }
+.bar .flag { color: #ff8371; } .count { margin-left: 4px; font-weight: 600; color: #fff; }
+button.tag { border: 1px solid #e3aaa2; min-height: 32px; padding: 3px 9px; gap: 6px; }
+.missing { border-color: #e3aaa2; }
+.missing > div { display: flex; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.missing > div:first-child { border-top: 0; }
+.missing > div > .flag { width: 20px; height: 20px; margin-top: 2px; }
+.missing > div > div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.missing .row { flex-basis: 100%; margin-top: 6px; }
+.missing button { min-height: 38px; padding-block: 7px; }
+.short { display: flex; gap: 10px; align-items: flex-start; background: var(--bad-wash); border-radius: 8px; padding: 12px 16px; }
+.short .flag { margin-top: 4px; }

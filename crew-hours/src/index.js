@@ -287,7 +287,12 @@ async function adminApi(request, env, url, method, parts, body) {
     if (method === 'PUT') {
       const worker = rowId();
       const active = body.active ? 1 : 0;
-      const steps = [db.prepare('UPDATE workers SET name = ?, skills = ?, phone = ?, pay_cents = ?, bill_cents = ?, active = ? WHERE id = ?').bind(...v, active, worker)];
+      const [, , , pay, bill] = v;
+      // A rate that was missing until now also fills in that person's approved shifts that stand at $0.
+      const fill = (col, rate, taken) => db.prepare(`UPDATE entries SET ${col} = ?1, updated_at = ?2
+        WHERE worker_id = ?3 AND status = 'approved' AND ${col} = 0 AND ${taken} IS NULL
+          AND ?1 > 0 AND (SELECT ${col} FROM workers WHERE id = ?3) = 0`).bind(rate, now(), worker);
+      const steps = [fill('pay_cents', pay, 'payout_id'), fill('bill_cents', bill, 'statement_id'), db.prepare('UPDATE workers SET name = ?, skills = ?, phone = ?, pay_cents = ?, bill_cents = ?, active = ? WHERE id = ?').bind(...v, active, worker)];
       if (!active) steps.push(db.prepare('DELETE FROM timers WHERE worker_id = ?').bind(worker));
       await db.batch(steps);
       return json({ ok: true });
@@ -324,12 +329,15 @@ async function adminApi(request, env, url, method, parts, body) {
   if (kind === 'entries') {
     if (method === 'POST' && id === 'approve') {
       if (!Array.isArray(body.entries) || body.entries.length > 1000) fail(400, 'Nothing to approve.');
+      // Shifts without a rate are skipped: approving them would lock in $0.
       // updated_at must match what was on screen, so an edit made meanwhile is not approved unseen.
       const r = await db.prepare(`UPDATE entries SET status = 'approved', updated_at = ?1,
           pay_cents = COALESCE(pay_cents, (SELECT pay_cents FROM workers WHERE id = entries.worker_id)),
           bill_cents = COALESCE(bill_cents, (SELECT bill_cents FROM workers WHERE id = entries.worker_id))
         WHERE status = 'pending' AND EXISTS (SELECT 1 FROM json_each(?2) j
-          WHERE j.value ->> '$.id' = entries.id AND j.value ->> '$.updated_at' = entries.updated_at)`)
+          WHERE j.value ->> '$.id' = entries.id AND j.value ->> '$.updated_at' = entries.updated_at)
+        AND EXISTS (SELECT 1 FROM workers w WHERE w.id = entries.worker_id
+          AND COALESCE(entries.pay_cents, w.pay_cents) > 0 AND COALESCE(entries.bill_cents, w.bill_cents) > 0)`)
         .bind(now(), JSON.stringify(body.entries)).run();
       return json({ approved: r.meta.changes });
     }
