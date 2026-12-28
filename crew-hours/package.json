@@ -1,0 +1,11 @@
+{
+  "name": "crew-hours",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.45.0" }
+}

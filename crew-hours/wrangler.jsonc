@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "crew-hours",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "html_handling": "none" },
+  // No database_id on purpose: the first deploy creates the database and writes its id here.
+  "d1_databases": [{ "binding": "DB", "database_name": "crew-hours", "migrations_dir": "migrations" }]
+}
