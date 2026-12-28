@@ -1,4 +1,5 @@
 // Crew Hours: one Worker serves the control panel, each worker's page and client statements.
+import files from './files.gen.js';
 
 const SESSION_DAYS = 30;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -25,7 +26,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname.startsWith('/api/')) return await api(request, env, url);
-      return await page(request, env, url);
+      return page(request, url);
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       console.error(e);
@@ -34,22 +35,26 @@ export default {
   },
 };
 
-async function page(request, env, url) {
-  let file = null;
-  if (url.pathname === '/') file = '/index.html';
-  else if (/^\/w\/[0-9a-f]{32}$/.test(url.pathname)) file = '/worker.html';
-  else if (/^\/s\/[0-9a-f]{32}$/.test(url.pathname)) file = '/statement.html';
+function page(request, url) {
+  let path = url.pathname;
+  if (path === '/') path = '/index.html';
+  else if (/^\/w\/[0-9a-f]{32}$/.test(path)) path = '/worker.html';
+  else if (/^\/s\/[0-9a-f]{32}$/.test(path)) path = '/statement.html';
+  const file = Object.hasOwn(files, path) ? files[path] : null;
   if (!file) return new Response('Page not found', { status: 404 });
-  const asset = await env.ASSETS.fetch(new URL(file, url));
-  const res = new Response(asset.body, asset);
-  // Links carry the access token, so never leak them to other sites or search engines.
-  res.headers.set('referrer-policy', 'no-referrer');
-  res.headers.set('x-robots-tag', 'noindex, nofollow');
-  res.headers.set('x-content-type-options', 'nosniff');
-  res.headers.set('cache-control', 'no-cache');
-  res.headers.set('content-security-policy',
-    "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
-  return res;
+  const headers = {
+    'content-type': file.type,
+    etag: file.etag,
+    'cache-control': path.startsWith('/fonts/') ? 'public, max-age=31536000' : 'no-cache',
+    // Links carry the access token, so never leak them to other sites or search engines.
+    'referrer-policy': 'no-referrer',
+    'x-robots-tag': 'noindex, nofollow',
+    'x-content-type-options': 'nosniff',
+    'content-security-policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  };
+  // Cloudflare may weaken the tag to W/"..." when it compresses the page.
+  if ((request.headers.get('if-none-match') || '').includes(file.etag)) return new Response(null, { status: 304, headers });
+  return new Response(Uint8Array.from(atob(file.body), (c) => c.charCodeAt(0)), { headers });
 }
 
 async function api(request, env, url) {

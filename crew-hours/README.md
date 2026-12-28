@@ -19,7 +19,9 @@ Not included: overtime rules, payroll deductions, GPS.
 
 ## Put it online (Cloudflare)
 
-Needs a free Cloudflare account.
+Live at https://crew-hours.kengta.workers.dev. After a change, run `npm run deploy`.
+
+To set it up on another Cloudflare account, remove `database_id` from `wrangler.jsonc` first, then:
 
 ```
 npm install
@@ -28,7 +30,7 @@ npm run deploy                            # creates the database on the first ru
 npx wrangler secret put ADMIN_PASSWORD    # the owner's password: make it long
 ```
 
-The first deploy writes the database id into `wrangler.jsonc`. Commit that change. To change the password, run the last command again; everyone signed in is signed out.
+Put the new database id back in `wrangler.jsonc` afterwards. To change the password, run the last command again; everyone signed in is signed out.
 
 ## Work on it
 
