@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tierra Propia</title>
+<meta name="claude:search" content="A first-person homestead survival game. You arrive on raw land in Panama, the Dominican Republic or Costa Rica and learn to live off it: dam, ram pump, washing-machine turbine, hens, rabbits, tilapia, aquaponics, worms, spirulina, cacao, coffee and a house. Every build has a real price ticket and a how-to guide. Farming simulator, off-grid and permaculture sandbox in 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="view" tabindex="0" aria-label="Your land, seen through your eyes"></canvas>
+  <div id="hud" hidden>
+    <div id="top"><b id="cash"></b><span id="date"></span><span id="sky"></span></div>
+    <div id="goal"></div>
+    <div id="dot"></div>
+    <div id="need"></div>
+    <div id="info"></div>
+    <div id="act"></div>
+    <div id="bar"><i></i></div>
+    <div id="gains"></div>
+    <nav id="dock"><button id="b-time" data-open="farm">Pass time</button><button id="b-build" data-open="build">Build <kbd>B</kbd></button><button id="b-book" data-open="levels">Notebook <kbd>N</kbd></button></nav>
+    <p id="lockhint">Click the view to look around. Press Esc to free the mouse.</p>
+  </div>
+  <div id="stick"><i id="nub"></i></div>
+  <div id="pads" hidden><button id="p-f"></button><button id="p-e"></button><button id="p-r">Turn</button><button id="p-x">Cancel</button><button id="p-j">Jump</button></div>
+  <div id="toasts" role="status"></div>
+  <section id="book" hidden></section>
+  <aside id="sheet" hidden></aside>
+  <div id="modal" hidden></div>
+  <div id="black"></div>
+  <main id="title">
+    <div class="tcard">
+      <h1>Tierra Propia</h1>
+      <p class="lead">You own a stream, a hill and some raw land. Grow your food, lift your water, make your power, and pay your way.</p>
+      <div id="places" role="radiogroup" aria-label="Where is your land?"></div>
+      <div id="budget" role="radiogroup" aria-label="Your savings"></div>
+      <div id="go"></div>
+      <p id="load">Clearing the path to your land…</p>
+    </div>
+  </main>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/world.js"></script>
+<script src="js/models.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
