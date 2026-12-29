@@ -53,6 +53,8 @@ G.GUIDE = [
     ['Bonus', 'Their manure is cold: it can go straight on the beds without composting.']], ['rab']],
   ['pond', 'Tilapia pond', 'Food', 'Warm water, a little manure and some feed. Fingerlings reach plate size in five to seven months above 26 °C.', '', '', [
     ['Dig it', ['60 m² at 1 m deep, with a slope to one end so it can be drained.', 'Ribbon test: if damp soil makes a 5 cm ribbon between your fingers, it will hold water.', 'Line and tamp 20 cm of clay in two layers.', 'Lime it, fill it, wait until the water turns green, then add the fish.']],
+    ['Keep them healthy', ['Feed what they finish in ten minutes. Leftover feed rots and uses up oxygen.', 'Watch them at dawn. Fish gasping at the surface means too little oxygen: stop feeding and add fresh water.', 'Change some water when it smells or turns brown.', 'Rubbing, spots or clamped fins: a salt bath, clean water and fewer fish.', 'Net the big ones often. Tilapia breed, and a crowded pond makes small fish.']],
+    ['Fish water feeds the farm', 'Pond water and the mud on the bottom are rich in nitrogen and phosphorus. Run the overflow to your beds, and spread the sludge on any crop.'],
     ['Cool places', 'Below 20 °C tilapia stop growing. In the highlands, raise trout in moving water instead.'],
     ['Keep them in', 'Tilapia are an invasive species. Use all-male fingerlings and a screened overflow, and keep the pond off the stream.']], []],
   ['aqua', 'Aquaponics', 'Food', 'Fish make ammonia, bacteria turn it into nitrate, plants eat the nitrate, and the clean water returns to the fish.', 'aqua', '', [
@@ -67,6 +69,16 @@ G.GUIDE = [
     ['Yield', 'FAO reports about 10 kg of castings per kilo of worms in two months.'],
     ['Washer drum', 'Rust-proof, already perforated, and the right size. Stand it over a tray to catch the liquid.'],
     ['Black soldier flies', 'A separate bin for the messy scraps. Mature larvae crawl up a ramp and drop into a bucket: 40% protein, free.']], ['fao', 'psu']],
+  ['compost', 'Where fertiliser comes from', 'Closed loops', 'You never need to buy it. Food scraps, weeds, manure, fish water and worms all put back what a harvest takes out.', '', '', [
+    ['Start with a bin', ['Stand four pallets on edge and wire the corners.', 'Layer it: one part wet and green (peels, weeds, manure), two parts dry and brown (leaves, straw, cardboard).', 'Keep it as damp as a wrung-out sponge.', 'Turn it when the middle cools. Hot and turned: five to eight weeks. Left alone: three months or more.']],
+    ['In this game', 'Cooking, weeding, harvesting and spoiled food all fill your scrap bucket. The bin, the worms and the hens take from it by themselves. You collect what is ready and spread it on a crop.'],
+    ['Strongest first', 'Worm castings, then pond sludge, compost, biogas slurry, and old manure. Fresh hen manure burns roots, so compost it first.'],
+    ['Leave out', 'Meat, fat, dairy, sick plants, and dog or cat waste.']], ['fao']],
+  ['pantry', 'Pantry, curing and packing', 'Food', 'A harvest is only half the work. Clean it, cure it, pack it, and it feeds you for months or sells for more.', '', '', [
+    ['Sweet potato, step by step', ['Dig on a dry day and do not wash them.', 'Cure them for five to ten days, warm (about 30 °C) and humid. Cuts heal and starch turns to sugar.', 'Store them dark, dry and airy, near 15 °C if you can. Never in a fridge.', 'Sort by size, bag them by weight, add your name, sell.']],
+    ['What keeps', 'Rice, beans, dry corn and flour: a year in sealed jars. Cured roots: months. Eggs: weeks. Greens and fish: days.'],
+    ['Cool without power', 'A clay pot inside a bigger one with wet sand between them. It works best where the air is dry.'],
+    ['Eat a mixed table', 'Each week: a staple for energy, beans, eggs or fish for protein, two or three kilos of vegetables and fruit, and a little oil. Two eggs a day is plenty. The rest is for the market.']], []],
   ['spirulina', 'Spirulina', 'Closed loops', 'A salty, alkaline pond few other things can live in. Good small ponds make 5–8 g of dry spirulina per square metre per day.', '', '', [
     ['Basics', ['20 cm deep, 28–37 °C, pH 9.5–10.5, moving gently.', 'Medium: baking soda, salt, potassium nitrate, a little phosphate and iron.', 'Harvest through a 40-micron cloth in the morning, press, dry below 60 °C the same day.', 'Return the water to the pond.']],
     ['Safety', 'Buy a clean, tested culture, never use pond scum, and have a sample tested before you sell. Bad ponds can grow toxic cyanobacteria.'],

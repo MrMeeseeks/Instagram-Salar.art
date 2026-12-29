@@ -21,6 +21,7 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 | --- | --- |
 | `js/data.js` | Places, prices, builds, crops, recipes and levels. Change numbers here. |
 | `js/sim.js` | Water, power, biology, weather and money. No drawing code. |
+`js/loops.js`: what ties the farm together: weekly meals and food groups, scraps, compost, five fertilisers, pond and animal health, curing and packing, and who feeds whom
 | `js/guide.js` | Field guide articles, diagrams, calculators and source links |
 | `js/story.js` | Books, the path, neighbours' stories, letters, skills, keepsakes, wild animals |
 | `js/paint.js`, `js/maps.js` | Hand-painted textures and surface maps, made in code |

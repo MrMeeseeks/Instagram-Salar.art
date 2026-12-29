@@ -85,10 +85,24 @@ G.ITEMS = {
   milk:     { n:'Goat milk', u:'L', kcal:690, prot:36, spoil:.9, farm:.6, retail:1.2, demand:14 },
   yogurt:   { n:'Strained yogurt', u:'kg', kcal:1150, prot:90, spoil:.18, farm:3.4, retail:7.2, hotel:8.5, demand:9 },
   whey:     { n:'Whey', u:'L', spoil:.6 },
-  castings: { n:'Worm castings', u:'kg', farm:.25, retail:.6, demand:60 },
+  /* made and packed in the pantry room */
+  sweetc:   { n:'Cured sweet potato', u:'kg', kcal:880, prot:16, veg:.5, spoil:.012, farm:.8, retail:1.7, hotel:2, demand:30 },
+  bagsp:    { n:'Sweet potato in 2 kg bags', u:'bag', pack:1, spoil:.012, farm:2.1, retail:4.4, hotel:5, demand:20 },
+  salad:    { n:'Washed salad', u:'bag', pack:1, spoil:.3, farm:.6, retail:1.45, hotel:1.8, demand:36 },
+  eggbox:   { n:'Eggs by the dozen', u:'box', pack:1, spoil:.07, farm:2.3, retail:4.5, hotel:5, demand:9 },
+  sauce:    { n:'Tomato sauce', u:'jar', pack:1, kcal:270, prot:12, veg:1.3, farm:2.4, retail:5, hotel:5.6, demand:12 },
+  flour:    { n:'Cassava flour', u:'kg', pack:1, kcal:3400, prot:14, farm:1.6, retail:3.6, demand:15 },
+  smoked:   { n:'Smoked tilapia', u:'kg', pack:1, kcal:830, prot:165, spoil:.06, farm:7, retail:13, hotel:15, demand:6 },
+  chips:    { n:'Plantain chips', u:'bag', pack:1, kcal:950, prot:4, farm:.55, retail:1.3, hotel:1.4, demand:40 },
+  /* plant food, all of it made here */
+  castings: { n:'Worm castings', u:'kg', soil:1, farm:.25, retail:.6, demand:60 },
+  compost:  { n:'Compost', u:'kg', soil:1, farm:.1, retail:.3, demand:80 },
+  sludge:   { n:'Pond sludge', u:'kg', soil:1 },
+  slurry:   { n:'Biogas slurry', u:'kg', soil:1 },
+  scraps:   { n:'Kitchen & garden scraps', u:'kg', soil:1 },
   feed:     { n:'Animal feed', u:'kg', buy:.62 },
   forage:   { n:'Cut forage', u:'kg' },
-  manure:   { n:'Manure & scraps', u:'kg' },
+  manure:   { n:'Manure', u:'kg', soil:1 },
   /* building materials */
   bamboo:   { n:'Bamboo poles', u:'', mat:1 }, log:{ n:'Logs', u:'', mat:1 }, stone:{ n:'Stone', u:'bucket', mat:1 },
   clay:     { n:'Clay soil', u:'bucket', mat:1 }, thatch:{ n:'Palm thatch', u:'bundle', mat:1 },
@@ -179,7 +193,7 @@ G.BUILD = {
     d:'Dug by hand, sealed with clay. 120 fingerlings become plate-size in about six months.',
     lines:[ L('Clay to seal',20,'bucket',.5,'clay'), L('Overflow pipe and screen',1,'set',33), L('Lime and starter manure',1,'set',10), L('Fingerlings',120,'',.18) ],
     tip:'Tilapia are an invader. Screen the outlet so none reach the river.', learn:'pond',
-    ups:{ air:{ n:'Solar aerator', p:55, h:2, d:'A quarter more fish, using 0.3 kWh a day.', kwh:.3 } } },
+    ups:{ air:{ n:'Solar aerator', p:55, h:2, d:'More oxygen: a quarter more fish and less sickness, using 0.3 kWh a day.', kwh:.3 }, link:{ n:'Overflow pipe to the crops', p:42, h:5, d:'Rich pond water runs to your two nearest crops all week. It feeds them, waters them and keeps the pond fresh.' }, weed:{ n:'Floating plants', p:12, h:1, d:'Duckweed and water lettuce clean the water, and the fish eat a third less bought feed.' } } },
   aqua: { n:'Aquaponics, two IBC totes', cat:'food', place:'ground', hours:26, h:2, foot:[5.4,3], kwh:1.1,
     d:'Fish feed the plants, plants clean the water. Uses about a tenth of the water of a garden bed.',
     lines:[ L('IBC totes, cut',2,'',70,'ibc'), L('Gravel for grow beds',30,'bucket',.8,'stone'), L('45 W pump',1,'',38), L('Air pump with battery backup',1,'',32), L('Bell siphon plumbing',1,'set',30), L('Fingerlings',40,'',.18), L('Seedlings',1,'tray',8), L('Water test kit',1,'',25) ],
@@ -188,7 +202,17 @@ G.BUILD = {
     d:'Honey, wax, and up to a fifth more coffee cherries nearby.',
     lines:[ L('Hive boxes',2,'',45), L('Colonies',2,'',42), L('Suit and smoker',1,'set',60) ],
     tip:'Keep them well away from the house. Honeybees here are Africanised and defensive.', learn:'bees' },
+  pantry: { n:'Pantry room', cat:'food', place:'ground', hours:18, h:2.9, foot:[4.8,3.8],
+    d:'A cool, shaded room for everything you harvest. Shelves, crates, a scale and a packing table: cure it, pack it, sell it.',
+    lines:[ L('Bamboo frame',10,'pole',2.5,'bamboo'), L('Roofing',4,'sheet',8,'sheet'), L('Shelves from pallets',6,'',4,'pallet'), L('Crates, jars and sacks',1,'set',28), L('Scale, bags and labels',1,'set',32) ],
+    tip:'Fresh food keeps more than half as long again in here. Pack what you will not eat.', learn:'pantry',
+    ups:{ cool:{ n:'Clay-pot coolers', p:24, h:3, d:'A pot in a pot with wet sand between. Drying water carries the heat away, so greens and fish keep longer. No power.' }, label:{ n:'Your own label and stamp', p:38, h:2, d:'People remember a name. Packed goods sell for a tenth more.' } } },
   /* loops */
+  compost: { n:'Compost bin', cat:'loop', place:'ground', hours:4, h:1.2, foot:[2.8,1.4],
+    d:'Kitchen scraps, weeds, stalks and manure go in. Fertiliser for every plant comes out, for free.',
+    lines:[ L('Pallets, stood on edge',5,'',4,'pallet'), L('Wire and a lid',1,'set',6) ],
+    tip:'One part green and wet, two parts brown and dry. If it smells, add leaves.', learn:'compost',
+    ups:{ turn:{ n:'Turning fork and thermometer', p:22, h:1, d:'Air makes it hot. Ready in half the time.' }, bay:{ n:'Second bay', p:20, h:3, d:'Room for twice as much: one fills while the other ripens.' } } },
   worms: { n:'Worm farm', cat:'loop', place:'ground', hours:6, h:1.2, foot:[2.6,1.4],
     d:'Red wigglers turn manure and scraps into the best fertiliser on the farm.',
     lines:[ L('Bin (a washer drum drains perfectly)',1,'',30,'drum'), L('Red wigglers',1,'kg',30), L('Roof',1,'sheet',8,'sheet') ],
@@ -199,7 +223,7 @@ G.BUILD = {
     lines:[ L('Pond liner',30,'m²',2.6), L('Bamboo frame',10,'pole',2.5,'bamboo'), L('Paddle motor (a washer motor works)',1,'',65,'motor'), L('Baking soda, salt, nutrients',1,'set',48), L('Live starter culture',1,'',60), L('Harvest cloth and press',1,'set',25), L('Rain cover',1,'',45) ],
     tip:'Loves heat and sun. Keep rain out and keep the pH near 10.', learn:'spirulina' },
   biogas: { n:'Biogas digester', cat:'loop', place:'ground', hours:20, h:1.2, foot:[5,2],
-    d:'Manure and scraps in, cooking gas and liquid fertiliser out.',
+    d:'Manure in, cooking gas and liquid fertiliser out.',
     lines:[ L('Tubular digester bag, 4 m³',1,'',120), L('Pipe, valves, water trap',1,'set',35), L('Burner',1,'',22) ],
     tip:'Needs about 40 kg of manure and scraps a week to cook for one person.', learn:'biogas' },
   toilet: { n:'Composting toilet', cat:'loop', place:'ground', hours:18, h:2.6, foot:[1.8,1.8],
@@ -321,7 +345,15 @@ G.RECIPES = [
   { id:'green', n:'Pulp, wash and dry coffee', from:{ cherry:5 }, to:{ green:1 }, h:.3, up:'roaster', note:'Ferment overnight, dry for 10 days' },
   { id:'roast', n:'Roast and bag coffee', from:{ green:1 }, cost:.6, to:{ roast:.82 }, h:.25, up:'roaster', note:'Loses about 18% of its weight' },
   { id:'yog', n:'Culture and strain yogurt', from:{ milk:4 }, to:{ yogurt:1 }, by:{ whey:3 }, h:.35, up:'dairy', note:'Heat to 85 °C, cool to 43 °C, stir in a spoon of the last batch, keep warm overnight, strain' },
-  { id:'oil', n:'Press coconut oil', from:{ coconut:10 }, to:{ oil:1 }, h:.6, up:'press', note:'Dry the grated meat first' }
+  { id:'oil', n:'Press coconut oil', from:{ coconut:10 }, to:{ oil:1 }, h:.6, up:'press', note:'Dry the grated meat first' },
+  { id:'cure', at:'pantry', n:'Cure sweet potatoes', from:{ sweetp:1 }, to:{ sweetc:.95 }, h:.012, days:1, note:'A week in a warm, damp corner. Cuts heal, starch turns to sugar, and they keep for months' },
+  { id:'bagsp', at:'pantry', n:'Bag cured sweet potatoes', from:{ sweetc:2 }, cost:.08, to:{ bagsp:1 }, h:.03, note:'Brush off the soil, sort by size, weigh 2 kg, tie' },
+  { id:'salad', at:'pantry', n:'Wash and bag salad', from:{ greens:.25 }, cost:.06, to:{ salad:1 }, h:.03, note:'Pick at dawn, rinse in cold clean water, spin dry in a cloth' },
+  { id:'eggbox', at:'pantry', n:'Box the eggs', from:{ egg:12 }, cost:.1, to:{ eggbox:1 }, h:.03, note:'Wipe dry, never wash. Pointed end down' },
+  { id:'sauce', at:'pantry', n:'Cook and jar tomato sauce', from:{ tomato:1.5 }, cost:.35, to:{ sauce:1 }, h:.12, note:'Simmer an hour, a spoon of lime juice in each jar, boil the closed jars' },
+  { id:'flour', at:'pantry', n:'Grate, press and dry cassava', from:{ yuca:3.2 }, to:{ flour:1 }, h:.12, days:1, note:'Peel, grate, press the water out, then toast it dry. Never use it raw' },
+  { id:'smoke', at:'pantry', n:'Salt and smoke fish', from:{ tilapia:1.8 }, cost:.3, to:{ smoked:1 }, h:.2, note:'An hour in salt, six hours in warm hardwood smoke' },
+  { id:'chips', at:'pantry', n:'Fry and bag plantain chips', from:{ banana:.6 }, cost:.18, to:{ chips:1 }, h:.05, note:'Slice thin while green, fry, salt, seal when cold' }
 ];
 
 /* ---------- levels ---------- */
@@ -340,7 +372,7 @@ G.LEVELS = [
     ['Take apart a dead washing machine', S => S.f.washers >= 1], ['Build a power source', S => G.has(S,'solar','hydro')], ['Generate 2 kWh in one day', S => S.pow.genDay >= 2 || S.f.gen2 ] ],
     r:120, rt:'You charge phones for the village:' },
   { n:'Closed loops', d:'On a good farm, one system’s waste is the next one’s lunch.', goals:[
-    ['Start a worm farm', S => G.has(S,'worms')], ['Spread 20 kg of castings on your crops', S => S.f.cast >= 20], ['Run aquaponics, a pond or spirulina', S => G.has(S,'aqua','spir','pond')], ['Fit drip lines below a tank', S => S.b.some(b => b.ups && b.ups.drip) ] ],
+    ['Start a worm farm', S => G.has(S,'worms')], ['Feed your crops 20 kg of compost, castings or sludge', S => S.f.cast >= 20], ['Run aquaponics, a pond or spirulina', S => G.has(S,'aqua','spir','pond')], ['Fit drip lines below a tank', S => S.b.some(b => b.ups && b.ups.drip) ] ],
     r:150, rt:'An agronomy class visits and pays' },
   { n:'A real house', d:'Build with what the place gives you, for the weather the place gives you.', goals:[
     ['Finish a house', S => S.b.some(b => b.done && G.BUILD[b.t].house)], ['Catch rain from the roof', S => S.b.some(b => b.ups && b.ups.gutter)], ['Have a sand filter and a composting toilet', S => G.has(S,'filter') && G.has(S,'toilet') ] ],
