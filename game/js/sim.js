@@ -197,6 +197,7 @@ G.simHour = S => {
   n.health = clamp(n.health, 0, 100);
   if (n.health <= 0 && !S.clinic) S.clinic = 1;
   /* ends of days */
+  if (G.evHour) G.evHour(S, h);
   S.hour += 1; if (S.hour >= 24) { S.hour -= 24; newDay(S); }
 };
 function newDay(S) {
@@ -274,8 +275,10 @@ G.keep = k => ({ milk: 4, yogurt: 1.5, egg: 24, tilapia: 4, smoked: 1, sweetc: 8
 G.dayWork = S => { const w = Math.round(loc(S).wage * 1.15); G.earn(S, w); S.f.dayWork = (S.f.dayWork || 0) + 1; return w; };
 
 /* ---------- let a week pass: you do the chores yourself, 45 hours of them ---------- */
+/* the shop sells a hen house with 6 hens; a finished one says how many live there now */
+G.nameOf = b => { const n = G.BUILD[b.t].n; return b.done && b.n ? n.replace(/\b\d+(?= hens\b)/, Math.round(b.n)) : n; };
 G.chores = S => {
-  const L = loc(S); let h = 45 * clamp(S.need.health / 70, .3, 1) - 8; const log = { got: {}, soldK: {}, sold: 0, short: 0, hours: 0 }; if (G.know(S, 'lean')) h *= 1.1; const cap = h;
+  const L = loc(S); let h = 45 * clamp(S.need.health / 70, .3, 1) - 8; const log = { got: {}, soldK: {}, sold: 0, short: 0, hours: 0 }; if (G.know(S, 'lean')) h *= 1.1; if (G.evHours) h = Math.max(6, h - G.evHours(S)); const cap = h;
   const use = x => { h -= x; };
   if (S.wat.auto < .8) use(5); if (S.money < 180) for (let i = 0; i < 3 && (h > 14 || i === 0); i++) { log.job = (log.job || 0) + G.dayWork(S); use(8); }
   if (S.auto.feed) { const an = S.b.filter(b => b.done && ['coop','hutch','pond','aqua','goats'].includes(b.t)); let kg = 0; for (const b of an) kg += b.t === 'coop' ? b.n * .8 : b.t === 'hutch' || b.t === 'goats' ? (b.ups.hedge ? 0 : b.t === 'goats' ? 4 : 7) : 1.5; const lack = kg * 1.3 - (S.inv.feed || 0); if (lack > 0) G.buyItem(S, 'feed', Math.min(Math.ceil(lack), Math.max(0, Math.floor(S.money / (G.ITEMS.feed.buy * L.price))))); }

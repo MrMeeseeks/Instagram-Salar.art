@@ -11,7 +11,8 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 - One played day stands for one week of farm work, and a year has 48 weeks. Water and power are counted by the day.
 - Every build has an itemised price ticket. Anything you gather or salvage comes off it.
 - A path of 41 steps shows one thing to do next, why it matters, and which real book it comes from. Nothing is locked.
-- Ten levels run from Arrival to a farm that runs itself and lifts its valley.
+- Eleven levels run from Arrival to a farm that runs itself, lifts its valley, and hosts its own festival.
+- Community: a yoga platform, dance floor, fire circle, long table, welcome gate and guest cabins. Plan events, set ticket prices, see what each one needs, join in, and invite guests for a week, a month or a season. Costs and prices are the game's own estimates.
 - The game saves by itself, and has four save slots, a save file and a save code.
 - You cannot get stuck without money: your neighbour always has a day's work.
 
@@ -22,6 +23,9 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 | `js/data.js` | Places, prices, builds, crops, recipes and levels. Change numbers here. |
 | `js/sim.js` | Water, power, biology, weather and money. No drawing code. |
 | `js/loops.js` | Meals and food groups, scraps, compost and fertiliser, pond and animal health, curing and packing, who feeds whom. |
+| `js/events.js` | Events, tickets, reputation and guests who stay. No drawing code. |
+| `js/venues.js` | Event places, the guest cabin and the crowd in 3D |
+| `js/gather.js` | Community page, event planner, joining in, party music, community guide |
 | `js/guide.js` | Field guide articles, diagrams, calculators and source links |
 | `js/story.js` | Books, the path, neighbours' stories, letters, skills, keepsakes, wild animals |
 | `js/paint.js`, `js/maps.js` | Hand-painted textures and surface maps, made in code |

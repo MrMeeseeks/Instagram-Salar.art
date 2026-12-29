@@ -13,9 +13,11 @@ const vnoise = (x, y, per) => { const xi = Math.floor(x), yi = Math.floor(y), fx
 const fbm = (x, y, o = 4, per) => { let s = 0, a = .5, t = 0; for (let i = 0; i < o; i++) { s += a * vnoise(x, y, per); t += a; a *= .5; x *= 2; y *= 2; if (per) per *= 2; } return s / t; };
 G.fbm = fbm;
 
-/* ---------- canvas textures ---------- */
+/* ---------- canvas textures ----------
+   Pictures are kept in ordinary memory, not on the graphics chip. A phone can wipe the chip at any time,
+   and then everything with a texture would turn black. */
 const tex = (c, rep, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = rep ? T.RepeatWrapping : T.ClampToEdgeWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = QL.lite ? 2 : 8; return t; };
-const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }); return c; };
 G.canvas = canvas; G.tex = tex;
 const pixels = (n, fn) => { const c = canvas(n), x = c.getContext('2d'), im = x.createImageData(n, n), d = im.data; for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i += 4) { const p = fn(k / n, j / n); d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = p[3] ?? 255; } x.putImageData(im, 0, 0); return c; };
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];

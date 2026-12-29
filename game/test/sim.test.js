@@ -1,5 +1,5 @@
 /* node test/sim.test.js : plays the farm without graphics and checks the numbers stay sane. */
-require('../js/data.js'); const G = globalThis.G; require('../js/sim.js'); require('../js/loops.js'); require('../js/story.js');
+require('../js/data.js'); const G = globalThis.G; require('../js/sim.js'); require('../js/loops.js'); require('../js/story.js'); require('../js/events.js');
 const assert = require('assert');
 const put = (S, t, x, y, z, above) => { const q = G.buy(S, t, { d1: 12, d2: 80 }); assert(q, 'cannot afford ' + t); const b = { id: S.id++, t, x, y, z, r: 0, above: above ?? y - 2 }; S.b.push(b); G.finish(S, b); return b; };
 for (const l in G.LOC) {
@@ -36,4 +36,13 @@ for (const l in G.LOC) {
 { const S = G.newState('samana', 'easy'), b = put(S, 'pond', 30, 14, 9); for (const k of ['n', 'wq', 'sludge', 'sick']) delete b[k]; b.fish = 30; delete S.ate; delete S.batch; delete S.nut.div; G.migrate(S); for (let h = 0; h < 48; h++) G.simHour(S); assert(b.n > 60 && isFinite(b.fish) && isFinite(S.need.health)); }
 /* every link and every building explains itself */
 { const S = G.newState('samana', 'easy'); S.money = 1e5; for (const t in G.BUILD) { const b = { id: S.id++, t, x: 1, y: 14, z: 1, r: 0, above: 3 }; S.b.push(b); G.finish(S, b); const l = G.links(S, b); if (l) for (const q of [...l.gets, ...l.gives]) assert(q.n && !/undefined|NaN/.test(q.n + q.to), t); } G.loopRows(S); }
+/* events: what every kind earns, how price and reputation change it, and no money or people made up */
+{ const mk = (rep, day = 40) => { const S = G.newState('guanacaste', 'easy'); S.money = 1e5; S.day = day; S.trust = 40; for (const t of ['shala', 'dance', 'table', 'firepit', 'welcome', 'toilet', 'toilet', 'cabin', 'filter', 'pantry']) put(S, t, 30, 14, 9); S.b[0].ups.bowls = 1; S.ev.rep = rep; S.wx.cloud = .2; S.money = 5000; return S; };
+  console.log('\nevent             ticket  come  up front  kept (new farm)   kept (known farm)');
+  for (const k in G.EVENTS) { const row = []; for (const rep of [0, 70]) { let sum = 0, ppl = 0, up = 0, N = 24, tk = 0; for (let i = 0; i < N; i++) { const S = mk(rep); Object.assign(S.inv, { greens: 40, egg: 90, banana: 30 }); const p = G.evDraft(S, k), s = G.evSum(S, p), m0 = S.money; assert(G.evBook(S, p)); assert(Math.abs(m0 - S.money - s.up) < 1); assert(!G.evBook(S, p), 'two at once'); let g = 0; while (S.ev.list.length && g++ < 24 * 20) { for (const b of S.b) b.dmg = false; G.simHour(S); } const r = S.ev.show; assert(r, k + ' never happened'); assert(r.n <= p.qty && r.q >= 5 && r.q <= 99 && isFinite(r.net)); sum += r.net; ppl += r.n; up += s.up; tk = p.price; } row.push([tk, ppl / N, up / N, sum / N].map(Math.round)); } console.log(' ' + G.EVENTS[k].n.padEnd(26), row.map(r => `$${r[0]} x ${r[1]}, $${r[2]}, $${r[3]}`.padEnd(28)).join(' ')); assert(row[1][3] > row[0][3], k + ': reputation should pay'); }
+  { const S = mk(30), p = G.evDraft(S, 'yoga'), w = [6, 12, 24, 60].map(x => G.evWant(S, { ...p, price: x })); assert(w[0] > w[1] && w[1] > w[2] && w[2] > w[3] && w[3] < 3, w.join()); }
+  { const S = mk(0); S.trust = 0; const p = G.evDraft(S, 'dance'); assert(G.evNeeds(S, p).find(x => x.id === 'power').cost > 0); S.pow.cap = 5; assert(G.evNeeds(S, p).find(x => x.id === 'power').ok); G.evBook(S, p); const m = S.money, back = G.evCancel(S, S.ev.list[0]); assert(!S.ev.list.length && S.money === m + back && back < G.evSum(S, p).up); }
+  { const S = mk(20); S.ev.rate = 150; let g = 0; while (!S.ev.asks.length && g++ < 24 * 60) G.simHour(S); const b = G.invite(S, S.ev.asks[0].id, 1); assert(b.guest && G.guests(S).length === 1); g = 0; while (b.guest && g++ < 24 * 20) G.simHour(S); assert(!b.guest, 'guest never leaves'); }
+  { const S = mk(20), p = G.evDraft(S, 'calm'); G.evBook(S, p); G.passWeeks(S, 5); assert(S.ev.n === 1, 'events happen while time passes'); }
+  { const S = JSON.parse(JSON.stringify(mk(0))); delete S.ev; S.level = 10; G.migrate(S); assert(S.ev && S.f.table === 1); for (let i = 0; i < 48; i++) G.simHour(S); } }
 console.log('\nall checks passed');

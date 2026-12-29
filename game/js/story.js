@@ -88,7 +88,7 @@ G.next = S => { const n = S.need, out = []; const urgent = (n, why, at) => out.p
   return out; };
 /* what the current level still asks for */
 G.left = S => { const L = G.LEVELS[S.level]; return L ? L.goals.filter(q => !q[1](S)).map(q => q[0]) : []; };
-G.stage = S => { let i = 0; for (const p of G.PATH) if (!p.done(S)) return p.st; else i = p.st; return 9; };
+G.stage = S => { let i = 0; for (const p of G.PATH) if (!p.done(S)) return p.st; else i = p.st; return G.STAGES.length; };
 G.pathDone = S => G.PATH.filter(p => p.done(S)).length;
 
 /* ---------- chores the farm does by itself ---------- */
