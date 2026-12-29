@@ -29,6 +29,10 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 
 Test the simulation with `node test/sim.test.js`. It plays six years in each place.
 
+## Speed
+
+Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, far ones use a simpler model, and the ground is cut into tiles. If the browser drops the 3D view, the game saves and offers to restart one setting lower.
+
 ## The formulas
 
 - Ram pump, litres a day = drive flow × fall ÷ lift × 0.5 × 1440, never more than 30% of the drive flow

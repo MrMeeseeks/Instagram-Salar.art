@@ -61,3 +61,4 @@ kbd { font: 600 13px/1 Barlow, sans-serif; background: rgba(255,255,255,.2); bor
 #hud::before { content: ''; position: absolute; inset: 0 0 auto; height: 210px; pointer-events: none; background: linear-gradient(rgba(3, 32, 34, .5), rgba(3, 32, 34, 0)); z-index: -1; }
 body.placing #goal { display: none; }
 @media (max-height: 480px) { .dlg { padding: 16px 20px; } .dlg h2 { font-size: 25px; } .dlg p { margin: 6px 0; font-size: 15px; line-height: 1.35; } .dlg .acts { margin-top: 10px; position: sticky; bottom: -16px; padding: 8px 0; background: var(--wall); } #title h1 { font-size: 44px; } .lead { font-size: 16px; margin: 4px 0 10px; } .tcard { padding: 12px max(20px, 5vw); } #places button { padding: 8px 12px; } #goal { font-size: 13px; } .till { position: static; } }
+#crash { position: absolute; inset: 0; z-index: 40; background: #0b3a3c; display: grid; place-items: center; padding: 16px; }
