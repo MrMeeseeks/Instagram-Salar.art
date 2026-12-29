@@ -33,6 +33,7 @@ function gauges() { const S = g.S, on = G.has(S, 'brain') && S.pow.on && g.on; i
 
 /* ---------- the last page: a long table ---------- */
 let feast = null; function table() { const S = g.S, on = S.level >= G.LEVELS.length; if (!on) { feast = null; return; } if (feast && feast.root === W.root) { feast.o.userData.tick(g.t); return; } const o = G.feast(); let x = -22, z = 66; for (let k = 0; k < 30; k++) { const X = -22 + (k % 6) * -7, Z = 64 + (k / 6 | 0) * 5; if (Math.abs(X - W.cx(Z)) > 11 && W.slope(X, Z) < .3 && !S.b.some(b => Math.hypot(b.x - X, b.z - Z) < 8 + Math.max(...G.BUILD[b.t].foot) / 2)) { x = X; z = Z; break; } } W.flatten(x, z, 5.5, 2.6, 0, W.height(x, z), 3); W.commit(); o.position.set(x, W.height(x, z), z); W.root.add(o); feast = { o, root: W.root, x, z }; }
+g.glow = (cam, best) => { if (!feast || feast.root !== W.root) return null; const d = Math.hypot(feast.x - cam.position.x, feast.z - cam.position.z); return d < best && d < 45 ? [feast.x, feast.o.position.y + 2.7, feast.z] : null; };
 g.feastAt = () => feast && [feast.x, feast.z];
 
 W.surf = (x, z) => W.grassAt(x, z) > .45 ? 'grass' : 'dirt';

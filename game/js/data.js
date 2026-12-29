@@ -349,7 +349,7 @@ G.LEVELS = [
     ['Plant cacao, coffee, bananas or coconut', S => G.has(S,'cacao','coffee','banana','coconut')], ['Earn $500 from sales', S => S.f.sold >= 500], ['Sell at the town market', S => S.f.feria >= 1], ['Make something: bars, roast coffee, oil or dried cacao', S => S.f.made > 0 ] ],
     r:250, rt:'A hotel pays a deposit of' },
   { n:'Self-reliant', d:'Food, water, power and money, all from your own land.', goals:[
-    ['80% of your food is your own (last 8 weeks)', S => G.foodShare(S) >= .8], ['Water arrives without carrying it', S => S.wat.auto >= .95], ['Your power covers your needs', S => S.pow.load > .3 && S.pow.served >= .95], ['Twelve weeks in a row, earn more than you spend', S => S.f.streak >= 12 ] ],
+    ['80% of your food is your own (last 8 weeks)', S => G.foodShare(S) >= .8], ['Water arrives without carrying it', S => S.wat.auto >= .95], ['Your power covers your needs', S => S.pow.load > .3 && S.pow.served >= .95], ['Six weeks in a row, earn more than you spend', S => S.f.streak >= 6 ] ],
     r:500, rt:'The village asks you to teach. First course fee:' },
   { n:'The farm that runs itself', d:'Hand the dull jobs to small, repairable machines, one at a time. Keep the decisions.', goals:[
     ['Build the farm computer', S => G.has(S,'brain')], ['Hand over four daily chores', S => G.autoDone && G.autoDone(S) >= 4], ['Hand over seven daily chores', S => G.autoDone && G.autoDone(S) >= 7], ['Keep the power on for four weeks', S => (S.f.lit || 0) >= 4 ] ],

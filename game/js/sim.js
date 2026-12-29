@@ -25,7 +25,7 @@ const add = (S, k, q) => { S.inv[k] = Math.max(0, (S.inv[k] || 0) + q); if (S.in
 G.add = add;
 const done = (S, t) => S.b.filter(b => b.done && !b.dmg && (!t || b.t === t));
 G.earn = (S, x) => { S.money += x; S.led.in += x; };
-G.pay = (S, x, capital) => { S.money -= x; if (capital) S.f.spent += x; else S.led.out += x; };
+G.pay = (S, x, capital) => { x = Math.min(x, Math.max(0, S.money)); S.money -= x; if (capital) S.f.spent += x; else S.led.out += x; };
 
 /* ---------- price tickets ---------- */
 G.quote = (S, type, ctx = {}) => {
@@ -182,7 +182,7 @@ G.simHour = S => {
       if (aq) { b.age += w; b.off = on < .5 ? b.off + 1 : 0; if (b.off > 7) { b.fish = Math.max(.6, b.fish * .8); if (b.off === 8) say(S, 'The aquaponics pump has no power and the fish are gasping. Fix your power now.', 'bad'); } else if (b.age > 5) b.greens = Math.min(10, b.greens + 2.2 * w * clamp(b.fish / 8, .3, 1)); } }
     if (b.t === 'spir') { b.age += w; if (b.age > 3) b.ripe = Math.min(2.5, b.ripe + .84 * w * L.fit.spirulina * L.psh[m] / 5.5 * (h > 6 && h < 18 ? 2 : 0) * (on > .5 ? 1 : .25)); if (h === 12) G.pay(S, 3); }
     if (b.t === 'bees') { b.age += w; if (b.age > 16) b.honey = Math.min(12, b.honey + .8 * w * L.fit.bees); }
-    if (b.t === 'worms') { b.pop = Math.min(1, b.pop * (1 + .08 * w)); const t = Math.min(20 * b.pop * w, S.inv.manure || 0); add(S, 'manure', -t); b.cast = Math.min(80, b.cast + t * .5); if (!t) b.pop = Math.max(.15, b.pop * (1 - .05 * w)); }
+    if (b.t === 'worms') { b.pop = Math.min(1, b.pop * (1 + .08 * w)); const t = Math.min(20 * b.pop * w, S.inv.manure || 0); add(S, 'manure', -t); b.cast = Math.min(80, b.cast + (t + 7 * b.pop * w) * .5); if (!t) b.pop = Math.max(.4, b.pop * (1 - .05 * w)); }
     if (b.t === 'biogas') { const t = Math.min(40 * w, S.inv.manure || 0); add(S, 'manure', -t); b.gas += (t / (40 * w) * clamp((T - 12) / 12) - b.gas) / 30; } }
   add(S, 'manure', 3 * w); if ((S.inv.manure || 0) > 250) S.inv.manure = 250;
   /* spoilage */
@@ -211,6 +211,7 @@ function newDay(S) {
   for (const b of S.b) if (b.done && !b.dmg && !b.pest && S.day > 12 && (b.crop || (G.PLOT[b.t] && (b.age > 4 || b.g > .15))) && R() < .022 * (b.t === 'grove' ? .3 : 1) * (b.ups.mulch ? .8 : 1)) { b.pest = .06; b.pestSaid = 0; if (G.has(S, 'scout') && pw.on) { b.pestSaid = 1; b.pestSeen = 1; say(S, `Crop scout: first pests on the ${G.BUILD[b.t].n.toLowerCase()}. Treat it now and you lose almost nothing.`, 'info'); } }
   let p = .03; if (G.know(S, 'wtnd')) p *= .6; if (!G.has(S, 'toilet')) p += .015; const hs = S.b.find(b => b.done && G.BUILD[b.t].house); if (!hs) p += .02; else if (!hs.ups.net) p += .012;
   if (S.day > 2 && R() < p * (L.rain[G.month(S)] > 150 ? 1.4 : .7)) { S.need.health -= 18; S.need.rest -= 25; say(S, hs && hs.ups.net ? 'You caught a fever this week. Rest and drink.' : 'Mosquitoes gave you a fever this week. Screens and a bed net would help.', 'bad'); }
+  if (S.money < 40 && kcalStore(S) < 6000) { add(S, 'rice', 5); add(S, 'beans', 1.5); say(S, 'Your neighbour left a pot of rice and beans at your door, and did not mention it.', 'good'); }
   planDay(S); if (G.daily) G.daily(S);
 }
 G.advance = (S, hours) => { let next = Math.floor(S.hour) + 1; S._frac = 0; let left = hours;
@@ -283,11 +284,14 @@ G.feriaTrip = S => (G.has(S, 'trike') && S.pow.on ? 2 : 12) * loc(S).price;
 /* what the household keeps back before selling: about four weeks of food */
 G.keep = k => ({ milk: 4, yogurt: 1.5, egg: 60, tilapia: 4, rabbit: 4, greens: 3, tomato: 4, squash: 8, sweetp: 12, beans: 14, corn: 30, yuca: 45, banana: 14, coconut: 8, honey: 1, herbs: 5, oil: 1, spir: .2, castings: 40, cherry: 0, cacaowet: 0 }[k] || 0);
 
+/* a day of paid work next door: never a lot, always there. Nobody gets stuck without money. */
+G.dayWork = S => { const w = Math.round(loc(S).wage * 1.15); G.earn(S, w); S.f.dayWork = (S.f.dayWork || 0) + 1; return w; };
+
 /* ---------- let a week pass: you do the chores yourself, 45 hours of them ---------- */
 G.chores = S => {
   const L = loc(S); let h = 45 * clamp(S.need.health / 70, .3, 1) - 8; const log = { got: {}, sold: 0, short: 0, hours: 0 }; if (G.know(S, 'lean')) h *= 1.1; const cap = h;
   const use = x => { h -= x; };
-  if (S.wat.auto < .8) use(5);
+  if (S.wat.auto < .8) use(5); if (S.money < 180) for (let i = 0; i < 3 && (h > 14 || i === 0); i++) { log.job = (log.job || 0) + G.dayWork(S); use(8); }
   if (S.auto.feed) { const an = S.b.filter(b => b.done && ['coop','hutch','pond','aqua','goats'].includes(b.t)); let kg = 0; for (const b of an) kg += b.t === 'coop' ? b.n * .8 : b.t === 'hutch' || b.t === 'goats' ? (b.ups.hedge ? 0 : b.t === 'goats' ? 4 : 7) : 1.5; const lack = kg * 1.3 - (S.inv.feed || 0); if (lack > 0) G.buyItem(S, 'feed', Math.min(Math.ceil(lack), Math.max(0, Math.floor(S.money / (G.ITEMS.feed.buy * L.price))))); }
   for (const b of S.b) if (b.done && b.t === 'weir' && !b.dmg && b.clog > .15 && h > 0) use(G.jobs.clean(S, b));
   const farm = S.b.filter(b => b.done && !b.dmg);
@@ -310,12 +314,12 @@ G.chores = S => {
 function kcalStore(S) { let k = 0; for (const i in S.inv) if (G.ITEMS[i] && G.ITEMS[i].kcal && i !== 'choco') k += S.inv[i] * G.ITEMS[i].kcal; return k; }
 G.kcalStore = kcalStore;
 G.passWeeks = (S, n) => { const sum = { weeks: 0, got: {}, sold: 0, rice: 0, hours: 0, m0: S.money, stop: null };
-  for (let i = 0; i < n; i++) { const c = G.chores(S); for (const k in c.got) sum.got[k] = (sum.got[k] || 0) + c.got[k]; sum.sold += c.sold; sum.rice += c.rice || 0; sum.hours += c.hours; sum.weeks++;
+  for (let i = 0; i < n; i++) { const c = G.chores(S); for (const k in c.got) sum.got[k] = (sum.got[k] || 0) + c.got[k]; sum.sold += c.sold; sum.rice += c.rice || 0; sum.job = (sum.job || 0) + (c.job || 0); sum.hours += c.hours; sum.weeks++;
     const m = S.msgs.length;
     for (let h = 0; h < 24; h++) { G.simHour(S); if (h === 12) { G.cook(S); S.need.water = Math.max(S.need.water, 80); } }
     S.need.rest = 100; const bad = S.msgs.slice(m).find(x => x.k === 'bad');
     if (c.short > 4) sum.stop = sum.stop || 'There was more work than one person can do. Things are getting behind.';
-    if (bad) { sum.stop = bad.t; break; } if (S.need.health < 35) { sum.stop = 'You are not well. Eat better, rest, and check your water.'; break; } if (S.money < 20) { sum.stop = 'You are nearly out of money.'; break; } }
+    if (bad) { sum.stop = bad.t; break; } if (S.need.health < 35) { sum.stop = 'You are not well. Eat better, rest, and check your water.'; break; } if (S.money < 5) { sum.stop = 'You are nearly out of money.'; break; } }
   sum.hours /= sum.weeks; sum.net = S.money - sum.m0; return sum; };
 
 /* ---------- levels ---------- */
