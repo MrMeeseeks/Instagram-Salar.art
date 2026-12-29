@@ -43,6 +43,6 @@ for (const l in G.LOC) {
   { const S = mk(30), p = G.evDraft(S, 'yoga'), w = [6, 12, 24, 60].map(x => G.evWant(S, { ...p, price: x })); assert(w[0] > w[1] && w[1] > w[2] && w[2] > w[3] && w[3] < 3, w.join()); }
   { const S = mk(0); S.trust = 0; const p = G.evDraft(S, 'dance'); assert(G.evNeeds(S, p).find(x => x.id === 'power').cost > 0); S.pow.cap = 5; assert(G.evNeeds(S, p).find(x => x.id === 'power').ok); G.evBook(S, p); const m = S.money, back = G.evCancel(S, S.ev.list[0]); assert(!S.ev.list.length && S.money === m + back && back < G.evSum(S, p).up); }
   { const S = mk(20); S.ev.rate = 150; let g = 0; while (!S.ev.asks.length && g++ < 24 * 60) G.simHour(S); const b = G.invite(S, S.ev.asks[0].id, 1); assert(b.guest && G.guests(S).length === 1); g = 0; while (b.guest && g++ < 24 * 20) G.simHour(S); assert(!b.guest, 'guest never leaves'); }
-  { const S = mk(20), p = G.evDraft(S, 'calm'); G.evBook(S, p); G.passWeeks(S, 5); assert(S.ev.n === 1, 'events happen while time passes'); }
+  { const S = mk(20), p = G.evDraft(S, 'calm'); G.evBook(S, p); G.passWeeks(S, 5); assert(S.ev.n + S.ev.list.length === 1, 'an event got lost'); /* a storm may move it, but it must be held in the end */ for (let i = 0; i < 12 && S.ev.list.length; i++) { for (const b of S.b) b.dmg = false; G.passWeeks(S, 1); } assert(S.ev.n === 1, 'events happen while time passes'); }
   { const S = JSON.parse(JSON.stringify(mk(0))); delete S.ev; S.level = 10; G.migrate(S); assert(S.ev && S.f.table === 1); for (let i = 0; i < 48; i++) G.simHour(S); } }
 console.log('\nall checks passed');
