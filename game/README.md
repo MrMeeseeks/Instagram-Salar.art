@@ -31,7 +31,7 @@ Test the simulation with `node test/sim.test.js`. It plays six years in each pla
 
 ## Speed
 
-Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, far ones use a simpler model, and the ground is cut into tiles. If the browser drops the 3D view, the game saves and offers to restart one setting lower.
+Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, in three levels of detail chosen by size on screen. The ground is cut into tiles with three levels of their own, and building parts smaller than about two pixels are skipped. The frame rate moves the detail up or down while you play. If the browser drops the 3D view, the game saves and offers to restart one setting lower.
 
 ## The formulas
 
