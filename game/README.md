@@ -28,6 +28,7 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 | `js/models.js` | Buildings, animals, tools |
 | `js/solar.js` | Solarpunk builds, goats, garden robot, living roofs |
 | `js/live.js` | Way-marker, wildlife, floating gauges, the last table |
+| `js/flat.js` | Basic 3D, and the drawn map that needs no WebGL |
 | `js/game.js` | Movement, placing, working, saving, the frame loop |
 | `js/ui.js`, `css/style.css` | Screens and styling |
 | `js/pages.js` | Hint card, path, bookshelf, journal, saves, settings |
@@ -40,7 +41,7 @@ Test the simulation with `node test/sim.test.js`. It plays six years in each pla
 
 ## Speed
 
-Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, in three levels of detail chosen by size on screen. The ground is cut into tiles with three levels of their own, and building parts smaller than about two pixels are skipped. Buildings in the distance are folded into one shape each. On Automatic, the game steps to lighter graphics if it stays slow for a few seconds. If the browser drops the 3D view, the game opens a new, lighter one in the same spot without reloading.
+Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, in three levels of detail chosen by size on screen. The ground is cut into tiles with three levels of their own, and building parts smaller than about two pixels are skipped. Buildings in the distance are folded into one shape each. There are three ways to see the land: Full 3D, Basic 3D (plain materials, no shadows) and a drawn map that uses no WebGL at all. If 3D is blocked or keeps crashing, the game moves to the drawn map by itself, with the same farm. On Automatic, the game steps to lighter graphics if it stays slow for a few seconds. If the browser drops the 3D view, the game opens a new, lighter one in the same spot without reloading.
 
 ## The formulas
 
