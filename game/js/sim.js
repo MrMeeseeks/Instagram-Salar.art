@@ -57,7 +57,7 @@ G.addUp = (S, b, id) => {
   const u = G.upsOf(b)[id], c = G.upCost(S, u);
   if (!u || (b.ups && b.ups[id]) || c > S.money) return false;
   if (u.k && S.inv[u.k] >= 1) add(S, u.k, -1);
-  G.pay(S, c, true); (b.ups = b.ups || {})[id] = 1;
+  G.pay(S, c, true); (b.ups = b.ups || {})[id] = 1; G.peekPower(S);
   if (id === 'more') b.n += 6; if (id === 'hedge') b.hedge = S.day;
   return true;
 };
@@ -74,7 +74,7 @@ G.finish = (S, b) => {
   if (b.t === 'bees') Object.assign(b, { age: 0, honey: 0 });
   if (b.t === 'worms') Object.assign(b, { pop: .25, cast: 0 });
   if (b.t === 'biogas') b.gas = 0;
-  if (B.batt) S.pow.batt += B.batt * .5;
+  if (B.batt) S.pow.batt += B.batt * .5; G.peekPower(S);
   if (b.t === 'weir') b.clog = 0;
 };
 
@@ -91,7 +91,7 @@ G.ram = (S, b) => {
   const t = G.topTank(S); if (!t) return { why: 'Pumping, but there is no tank to fill.', fall, drive, lday: 0 };
   const lift = Math.max(1, t.y + 1.6 - b.y);
   if (lift / fall > 20) return { why: 'The tank is too high for this much fall. Move the pump lower or the dam higher.', fall, lift, drive, lday: 0 };
-  return { fall, lift, drive, lday: drive * fall / lift * .5 * 1440, d: src.d };
+  return { fall, lift, drive, lday: Math.min(drive * .3, drive * fall / lift * .5) * 1440, d: src.d };
 };
 G.hydro = (S, b) => {
   const src = G.damFor(S, b, 130); if (!src) return { why: 'No dam upstream within 130 m.', w: 0 };
@@ -126,14 +126,7 @@ G.simHour = S => {
   S.flowMul += ((1 + S.wx.rain / 6) - S.flowMul) * .12;
   if (P.storm && h === P.start + 6 && !P.hit) { P.hit = 1; strike(S, P.storm); }
   /* power */
-  let gen = 0, load = 0, cap = 0;
-  const sunCurve = h > 5 && h < 19 ? Math.sin((h - 5.5) / 13 * Math.PI) : 0, cl = 1 - .55 * (S.wx.cloud - .35) - (raining ? .25 : 0);
-  for (const b of done(S)) { const B = G.BUILD[b.t];
-    if (B.kwp) gen += (B.kwp + (b.ups.more ? .8 : 0)) * 1000 * L.psh[m] * .8 * Math.max(0, sunCurve) / 8.2 * clamp(cl, .15, 1.15);
-    if (b.t === 'hydro') gen += G.hydro(S, b).w;
-    if (B.batt) cap += B.batt;
-    if (B.kwh) load += b.t === 'spir' ? (h > 6 && h < 18 ? B.kwh * 1000 / 11 : 0) : B.kwh * 1000 / 24;
-    const U = G.upsOf(b); for (const u in b.ups) if (U[u] && U[u].kwh) load += u === 'lights' ? (h >= 18 && h < 23 ? U[u].kwh * 200 : 0) : U[u].kwh * 1000 / 24; }
+  const { gen, load, cap } = powerAt(S, h, raining);
   const pw = S.pow; pw.cap = cap; pw.gen = gen; pw.loadW = load; pw._g += gen / 1000;
   let need = load / 1000, got = Math.min(need, gen / 1000); const spare = gen / 1000 - got;
   if (need > got && pw.batt > 0) { const t = Math.min(need - got, pw.batt); pw.batt -= t; got += t; }
@@ -213,6 +206,19 @@ function newDay(S) {
 }
 G.advance = (S, hours) => { let next = Math.floor(S.hour) + 1; S._frac = 0; let left = hours;
   while (left > 0) { const step = next - S.hour; if (left < step) { S.hour += left; break; } left -= step; const at = next - 1; S.hour = at; G.simHour(S); next = Math.floor(S.hour) + 1; } };
+
+/* what the panels, turbine and appliances are doing in a given hour */
+const powerAt = (S, h, raining) => { const L = loc(S), m = G.month(S);
+  let gen = 0, load = 0, cap = 0;
+  const sunCurve = h > 5 && h < 19 ? Math.sin((h - 5.5) / 13 * Math.PI) : 0, cl = 1 - .55 * (S.wx.cloud - .35) - (raining ? .25 : 0);
+  for (const b of done(S)) { const B = G.BUILD[b.t];
+    if (B.kwp) gen += (B.kwp + (b.ups.more ? .8 : 0)) * 1000 * L.psh[m] * .8 * Math.max(0, sunCurve) / 8.2 * clamp(cl, .15, 1.15);
+    if (b.t === 'hydro') gen += G.hydro(S, b).w;
+    if (B.batt) cap += B.batt;
+    if (B.kwh) load += b.t === 'spir' ? (h > 6 && h < 18 ? B.kwh * 1000 / 11 : 0) : B.kwh * 1000 / 24;
+    const U = G.upsOf(b); for (const u in b.ups) if (U[u] && U[u].kwh) load += u === 'lights' ? (h >= 18 && h < 23 ? U[u].kwh * 200 : 0) : U[u].kwh * 1000 / 24; }
+  return { gen, load, cap }; };
+G.peekPower = S => { const h = Math.floor(S.hour) % 24, p = powerAt(S, h, S.wx.rain > 0); S.pow.gen = p.gen; S.pow.cap = p.cap; S.pow.batt = Math.min(S.pow.batt, p.cap); let d = 0; for (let i = 0; i < 24; i++) d += powerAt(S, i, false).load / 1000; S.pow.load = d; };
 
 /* ---------- food ---------- */
 G.cook = S => {
