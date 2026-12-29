@@ -1,0 +1,41 @@
+/* Surface maps. Every painted colour texture gets a second one worked out from it:
+   red and green = surface direction (normal), blue = cavity shading (occlusion), alpha = height and gloss.
+   One extra texture read gives bumps, shine, wetness and dark cracks without a single extra triangle. */
+(function () {
+const G = globalThis.G, T = THREE, W = G.world, U = W.U, clamp = G.clamp;
+const finish = (d, n) => { const t = new T.DataTexture(d, n, n, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
+/* build the map from a height function on an n by n wrap-around grid */
+function fromHeight(h, n, strength, gloss) { const d = new Uint8Array(n * n * 4), at = (x, y) => h[((y + n) % n) * n + (x + n) % n]; let s = Float32Array.from(h), b = new Float32Array(n * n); const R = Math.max(1, n >> 6);
+  for (let p = 0; p < 2; p++) { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; for (let k = -R; k <= R; k++) v += p ? s[((y + k + n) % n) * n + x] : s[y * n + (x + k + n) % n]; b[y * n + x] = v / (2 * R + 1); } [s, b] = [b, s]; }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const o = y * n + x, gx = (at(x - 1, y) - at(x + 1, y)) * strength, gy = (at(x, y - 1) - at(x, y + 1)) * strength, k = 1 / Math.hypot(gx, gy, 1), i = o * 4; d[i] = (gx * k * .5 + .5) * 255; d[i + 1] = (gy * k * .5 + .5) * 255; d[i + 2] = clamp(1 - Math.max(0, s[o] - h[o]) * 4.5) * 255; d[i + 3] = clamp(gloss ? gloss(h[o]) : h[o]) * 255; } return finish(d, n); }
+/* read a painted canvas as heights: light is high, dark is low */
+G.surface = (tex, strength = 2.2, lite) => { if (tex.userData.sf) return tex.userData.sf; const src = tex.image, n = lite ? 128 : 256, c = G.canvas(n), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, n, n); const p = x.getImageData(0, 0, n, n).data, h = new Float32Array(n * n); let lo = 1, hi = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = (j * n + i) * 4, v = (p[o] * .3 + p[o + 1] * .59 + p[o + 2] * .11) / 255; h[(n - 1 - j) * n + i] = v; lo = Math.min(lo, v); hi = Math.max(hi, v); } const k = 1 / Math.max(.08, hi - lo); for (let i = 0; i < h.length; i++) h[i] = (h[i] - lo) * k; const t = fromHeight(h, n, strength * n / 256); t.anisotropy = tex.anisotropy; return tex.userData.sf = t; };
+/* smooth noise in a texture: one read replaces four slow sine hashes, and it cannot break on low-precision phone chips */
+let NZ, WV; G.noiseTex = () => NZ = NZ || (() => { const n = 256, r = G.rng(3), g = new Float32Array(64 * 64).map(() => r()), d = new Uint8Array(n * n * 4), at = (x, y) => g[(y & 63) * 64 + (x & 63)]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = x / 4, Y = y / 4, i = X | 0, j = Y | 0, u = X - i, v = Y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), a = at(i, j) + (at(i + 1, j) - at(i, j)) * s, b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * s, k = (y * n + x) * 4; d[k] = d[k + 1] = d[k + 2] = (a + (b - a) * t) * 255; d[k + 3] = 255; } return finish(d, n); })();
+/* ripples: ridged noise that tiles */
+G.waveTex = () => WV = WV || (() => { const n = 256, h = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n, v = y / n, a = G.fbm(u * 6, v * 6, 4, 6), b = 1 - Math.abs(G.fbm(u * 9 + 4, v * 9, 3, 9) * 2 - 1); h[y * n + x] = clamp(a * .55 + b * b * .45); } return fromHeight(h, n, 7); })();
+G.NOISE = 'uniform sampler2D tNz; float n2(vec2 p){ return texture2D(tNz,p*.015625).r; }\n';
+
+/* sky, sun and wetness that every surface reads */
+const HEAD = 'uniform vec3 mSkyT,mSkyH,mSun,mSunC; uniform float mDay,mWet; vec3 mSky(vec3 r){ return mix(vec3(.13,.115,.07)*(.06+.94*mDay),mix(mSkyH,mSkyT,sqrt(clamp(r.y,0.,1.))),smoothstep(-.18,.12,r.y)); }\n';
+const bind = s => Object.assign(s.uniforms, { mSkyT: U.skyT, mSkyH: U.skyH, mSun: U.sunDir, mSunC: U.sunC, mDay: U.day, mWet: U.wet });
+G.mapHead = HEAD; G.mapBind = bind;
+/* bend the surface direction by the map, using screen-space slopes so meshes need no tangents */
+const BEND = k => `{ vec3 e0=dFdx(-vViewPosition), e1=dFdy(-vViewPosition); vec2 u0=dFdx(vMapUv), u1=dFdy(vMapUv); vec3 q1=cross(e1,normal), q0=cross(normal,e0); vec3 tx=q1*u0.x+q0*u1.x, ty=q1*u0.y+q0*u1.y; float dt=max(dot(tx,tx),dot(ty,ty)); float sc=dt==0.?0.:inversesqrt(dt); vec2 b=(sf.xy*2.-1.)*${k}; normal=normalize(normal+(tx*sc*b.x+ty*sc*b.y)*faceDirection); }`;
+
+/* buildings, tools, pipes */
+G.skin = (m, strength) => { const map = m.map && !m.transparent ? m.map : null, k = (strength || 1).toFixed(2); m.userData.skin = [strength]; m.onBeforeCompile = s => { bind(s); if (map) s.uniforms.tSf = { value: G.surface(map, 2.4, W.lite) };
+  s.vertexShader = 'attribute float gy; varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGy=gy;');
+  s.fragmentShader = HEAD + `varying float vGy; ${map ? 'uniform sampler2D tSf;' : ''}\n` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n vec4 sf=${map ? 'texture2D(tSf,vMapUv)' : 'vec4(.5,.5,1.,.5)'}; float foot=1.-.5*smoothstep(.1,1.05,vGy);`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness*(1.22-.44*sf.a)-mWet*.22,.12,1.);').replace('#include <normal_fragment_maps>', map ? BEND(k) : '')
+    .replace('#include <aomap_fragment>', `float occ=sf.b*foot; reflectedLight.indirectDiffuse*=occ; reflectedLight.directDiffuse*=mix(1.,occ,.45); { vec3 V0=normalize(vViewPosition); vec3 rw=(vec4(reflect(-V0,normal),0.)*viewMatrix).xyz; float gl=1.-roughnessFactor, nv=max(dot(normal,V0),0.); vec3 f0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor); reflectedLight.indirectSpecular+=mSky(rw)*(f0+(1.-f0)*pow(1.-nv,5.)*gl)*gl*gl*1.5*occ; }`); };
+  m.customProgramCacheKey = () => 'skin' + k + (map ? 1 : 0); return m; };
+G.copyMat = m => { const c = m.clone(); c.userData = {}; return m.userData.skin ? G.skin(c, m.userData.skin[0]) : c; };
+
+/* bark, stone and leaves */
+G.dressPlant = (s, map, leaf, rock) => { bind(s);
+  if (leaf) { s.fragmentShader = HEAD + s.fragmentShader.replace('#include <aomap_fragment>', `{ vec3 V0=normalize(vViewPosition), S0=(viewMatrix*vec4(mSun,0.)).xyz; vec3 irr=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.03)); float thru=pow(max(dot(-V0,S0),0.),4.); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.25,1.3,.5)*mSunC*thru*.55; float sh=pow(max(dot(normal,normalize(V0+S0)),0.),22.); totalEmissiveRadiance+=irr*sh*(.05+.12*mWet); }`); return; }
+  if (rock) { s.uniforms.tSf = { value: map }; s.vertexShader = 'varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vO=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = HEAD + 'varying vec3 vO; uniform sampler2D tSf;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec3 gN=abs(normalize(cross(dFdx(vO),dFdy(vO)))); vec2 ruv=gN.y>.6?vO.xz:gN.x>gN.z?vO.zy:vO.xy; vec4 sf=texture2D(tSf,ruv*.62); diffuseColor.rgb*=vec3(.62,.6,.56); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.34,.08),smoothstep(.5,.72,normalize(cross(dFdx(vO),dFdy(vO))).y+(sf.a-.5)*.3)*.85); diffuseColor.rgb*=1.-.3*mWet;`).replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4((gN.y>.6?vec3(sf.x-.5,0.,sf.y-.5):gN.x>gN.z?vec3(0.,sf.y-.5,sf.x-.5):vec3(sf.x-.5,sf.y-.5,0.))*1.5,0.)).xyz);').replace('#include <aomap_fragment>', GLOSS('.10+.5*mWet')); return; }
+  if (map) { s.uniforms.tSf = { value: map }; s.fragmentShader = HEAD + 'uniform sampler2D tSf;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec4 sf=texture2D(tSf,vMapUv);').replace('#include <normal_fragment_maps>', BEND('1.25')).replace('#include <aomap_fragment>', GLOSS('.05+.3*mWet')); } };
+const GLOSS = g => `{ reflectedLight.indirectDiffuse*=sf.b; reflectedLight.directDiffuse*=mix(1.,sf.b,.4); vec3 V0=normalize(vViewPosition), S0=(viewMatrix*vec4(mSun,0.)).xyz; vec3 irr=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.03)); totalEmissiveRadiance+=irr*pow(max(dot(normal,normalize(V0+S0)),0.),26.)*(${g})*(.4+sf.a); }`;
+})();

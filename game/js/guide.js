@@ -105,6 +105,31 @@ G.GUIDE = [
     ['Quality', 'Pick only red cherries. One pass with green ones ruins the lot.'],
     ['Panama’s Geisha', 'Auction lots have reached thousands of dollars a kilo. Those are a few champion farms, not a business plan. This game assumes ordinary specialty coffee.'],
     ['Leaf rust', 'Plant resistant varieties and keep the plants fed and pruned.']], ['cof']],
+  ['goats', 'Milk goats', 'Food', 'Two does feed a household and tidy the hedges. They need a dry floor, a good fence and someone twice a day.', '', '', [
+    ['Why goats and not a cow', 'A goat eats a tenth of what a cow does and thrives on leaves and weeds. One person can lift, move and milk her.'],
+    ['Milk only comes after a kid', 'A doe gives milk for about ten months after birth. Stagger two does and you are never without.'],
+    ['Keep them dry', 'Most goat trouble in the tropics is worms and hoof rot from wet ground. Raise the floor so droppings fall through, and move them to fresh browse.']], []],
+  ['yogurt', 'Strained yogurt', 'Food', 'Four litres of milk make about one kilo of thick yogurt. It keeps for weeks without a fridge being perfect, and it sells for far more than milk.', '', '', [
+    ['Make it', ['Heat the milk to 85 °C and hold it a few minutes. This makes it thick.', 'Let it cool to 43 °C: warm on the wrist, not hot.', 'Stir in a spoon of the last batch. You are planting it.', 'Keep it warm and still for 6 to 8 hours. A box of straw works.', 'Pour it into a clean cloth and let it drip for an evening.']],
+    ['Do not throw the whey away', 'Straining leaves about three litres of whey. Hens love it, bread rises on it, and thinned with water it feeds trees. Never pour it in a stream: it takes the oxygen from the water.'],
+    ['An old idea that travelled', 'Shepherds from Anatolia to the Balkans have strained yogurt in cloth for centuries, because it travels well in the heat.'],
+    ['Before you sell', 'Fresh dairy needs a health permit nearly everywhere. Pasteurise, chill, and ask first.']], []],
+  ['auto', 'Automate, one chore at a time', 'Solarpunk', 'Do the job by hand first. When you know what good looks like, hand the dull part to something small that you can repair.', '', '', [
+    ['The order that pays', ['Gravity first: a tank on a hill needs no code.', 'Then valves and probes: watering is the most frequent chore.', 'Then doors and feeders: the ones with fixed hours.', 'Then eyes: cameras that notice pests early.', 'Last, wheels and arms.']],
+    ['What it is made of', 'A small single-board computer, a long-range LoRa radio, and probes that cost a few dollars each. LoRa carries a few words over kilometres on very little power, with no phone signal.'],
+    ['What AI is good for here', 'Noticing. A phone app called Nuru, tested on cassava in Africa, recognised disease about 65% of the time. Trained field officers managed 40 to 58%. It pointed, people decided.'],
+    ['Always keep a hand valve', 'Every automatic thing needs a manual way to do the same job. Test it once a month.']], []],
+  ['solarpunk', 'What is solarpunk?', 'Solarpunk', 'A picture of the future in which technology helps living things, people share it, and it looks like somewhere you would want to have lunch.', '', '', [
+    ['On a farm it means', 'Clean power, machines you can open, trees and flowers next to the panels, and neighbours who know how it all works.'],
+    ['Is a floating turbine real?', 'Prototypes have flown: a ring of helium lifts a small turbine to steadier wind. It is the one thing in this game you cannot simply order today.'],
+    ['Start tonight', 'One balcony box, one shared tool, one repaired lamp. Scale is something you grow into.']], []],
+  ['forest', 'Plant a food forest', 'Solarpunk', 'Copy the shape of a young forest, but choose what grows in it. After a few years it feeds you and mostly looks after itself.', '', '', [
+    ['Seven layers', 'Tall trees, fruit trees, shrubs, herbs, ground cover, roots and climbers. Each uses light the others leave.'],
+    ['The first three years', ['Plant fast helpers thickly: banana, pigeon pea, inga.', 'Plant the slow trees in their shade at the same time.', 'Prune the helpers hard and lay the cuttings on the soil.', 'Let the light in as the fruit trees rise.']],
+    ['What to expect', 'Bananas within the first year, cacao from the third or fourth, timber for your grandchildren.']], []],
+  ['commons', 'Share it: rules that last', 'Solarpunk', 'Shared water, tools and power last when the people who use them write the rules.', '', '', [
+    ['What long-lived commons do', ['Agree who belongs and what is shared.', 'Fit the rules to the place.', 'Let everyone affected help change them.', 'Watch over it yourselves.', 'Start with a small penalty, not a big one.', 'Settle arguments quickly and nearby.']],
+    ['Start with a drill', 'A shelf of shared tools teaches a street how to share before anyone tries to share water.']], []],
   ['value', 'Add value before you sell', 'Money', 'Drying, roasting, pressing or wrapping turns an hour of work into far more than picking does.', '', '', [['What needs a permit', 'Food for sale usually needs a health registration and a food-handler card. Whole fruit, eggs and plants often do not. Ask at the town hall first.']], []],
   ['sell', 'Where to sell', 'Money', 'Four doors, from easiest to best paid. Most small farms use two or three at once.', '', 'channels', [
     ['Getting a restaurant', 'Bring a free box on a quiet Tuesday, with a price list and the day you deliver. Then never miss that day.'],

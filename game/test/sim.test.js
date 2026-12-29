@@ -1,5 +1,5 @@
 /* node test/sim.test.js : plays the farm without graphics and checks the numbers stay sane. */
-require('../js/data.js'); const G = globalThis.G; require('../js/sim.js');
+require('../js/data.js'); const G = globalThis.G; require('../js/sim.js'); require('../js/story.js');
 const assert = require('assert');
 const put = (S, t, x, y, z, above) => { const q = G.buy(S, t, { d1: 12, d2: 80 }); assert(q, 'cannot afford ' + t); const b = { id: S.id++, t, x, y, z, r: 0, above: above ?? y - 2 }; S.b.push(b); G.finish(S, b); return b; };
 for (const l in G.LOC) {

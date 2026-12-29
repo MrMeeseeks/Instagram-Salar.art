@@ -17,9 +17,9 @@ G.LOC = {
     storm: [0,0,0,0,0,0,0,0,.02,.03,.03,0],
     price: 1.0, wage: 25, neighbour: 'Doña Chela', wageWord: 'peón',
     helpWord: 'junta de embarra', permit: 'Water use and any dam need a permit from MiAmbiente. Ask whether the land is titled or only has possession rights (derechos posesorios).',
-    fit: { banana:.7, cacao:.2, coffee:1.0, coconut:0, milpa:.9, yuca:.7, veg:1.1, tilapia:.5, spirulina:.4, rabbit:1.0, hen:1.0, bees:1.0 },
+    fit: { banana:.7, cacao:.2, coffee:1.0, coconut:0, grove:1, milpa:.9, yuca:.7, veg:1.1, tilapia:.5, spirulina:.4, rabbit:1.0, hen:1.0, bees:1.0 },
     best: 'Arabica coffee', bestWhy: 'Altitude is the thing money cannot buy. Sell it roasted, never as cherry.',
-    sky: { haze: 0xb9cfd2, top: 0x3f7fb8 }, grass: [0x4a6330, 0x7d9148], seed: 11
+    sky: { haze: 0xa6e0f0, top: 0x0a74de }, grass: [0x2f7f3f, 0x82bd48], seed: 11
   },
   samana: {
     name: 'Samaná peninsula', country: 'Dominican Republic', elev: 60, sea: true,
@@ -31,9 +31,9 @@ G.LOC = {
     storm: [0,0,0,0,0,.02,.05,.13,.16,.10,.03,0],
     price: .92, wage: 17, neighbour: 'Don Rafa', wageWord: 'jornalero',
     helpWord: 'convite', permit: 'Rivers are public. Ask Medio Ambiente and INDRHI before you dam or divert, and insist on a deslinde (surveyed, individual title) before you buy.',
-    fit: { banana:1.0, cacao:1.0, coffee:.35, coconut:.95, milpa:.85, yuca:1.0, veg:.85, tilapia:1.0, spirulina:.7, rabbit:.75, hen:.95, bees:.9 },
+    fit: { banana:1.0, cacao:1.0, coffee:.35, coconut:.95, grove:1, milpa:.85, yuca:1.0, veg:.85, tilapia:1.0, spirulina:.7, rabbit:.75, hen:.95, bees:.9 },
     best: 'Cacao under banana shade', bestWhy: 'Bananas pay from month ten while the cacao grows up. Then make your own bars.',
-    sky: { haze: 0xbfd9e0, top: 0x2b78c4 }, grass: [0x47682f, 0x8a9d4a], seed: 27
+    sky: { haze: 0xa0e6f2, top: 0x0672e6 }, grass: [0x268449, 0x86c44c], seed: 27
   },
   guanacaste: {
     name: 'Guanacaste coast', country: 'Costa Rica', elev: 25, sea: true,
@@ -45,9 +45,9 @@ G.LOC = {
     storm: [0,0,0,0,0,0,0,.01,.03,.04,.02,0],
     price: 1.18, wage: 28, neighbour: 'Doña Mayra', wageWord: 'peón',
     helpWord: 'mano vuelta', permit: 'A stream needs a water concession from the Dirección de Agua (MINAE). The first 50 m of beach is public, and the next 150 m is usually concession land, not titled land.',
-    fit: { banana:.7, cacao:.45, coffee:.15, coconut:1.0, milpa:1.0, yuca:.95, veg:.9, tilapia:1.0, spirulina:1.0, rabbit:.6, hen:.9, bees:1.0 },
+    fit: { banana:.7, cacao:.45, coffee:.15, coconut:1.0, grove:.85, milpa:1.0, yuca:.95, veg:.9, tilapia:1.0, spirulina:1.0, rabbit:.6, hen:.9, bees:1.0 },
     best: 'Coconut and spirulina', bestWhy: 'Sun and heat suit both. Spirulina pays in weeks and coconuts pay for decades.',
-    sky: { haze: 0xdcdcc8, top: 0x2f7fcb }, grass: [0x6f7238, 0xab9a55], seed: 43
+    sky: { haze: 0xcdeaec, top: 0x107ae4 }, grass: [0x64983f, 0xd6bb55], seed: 43
   }
 };
 G.BUDGET = {
@@ -82,6 +82,9 @@ G.ITEMS = {
   roast:    { n:'Roasted coffee', u:'kg', farm:13, retail:26, hotel:22, demand:4 },
   spir:     { n:'Dried spirulina', u:'kg', kcal:2900, prot:580, veg:4, farm:20, retail:38, hotel:30, demand:1.5 },
   honey:    { n:'Honey', u:'kg', kcal:3040, prot:3, farm:6, retail:10, hotel:11, demand:5 },
+  milk:     { n:'Goat milk', u:'L', kcal:690, prot:36, spoil:.9, farm:.6, retail:1.2, demand:14 },
+  yogurt:   { n:'Strained yogurt', u:'kg', kcal:1150, prot:90, spoil:.18, farm:3.4, retail:7.2, hotel:8.5, demand:9 },
+  whey:     { n:'Whey', u:'L', spoil:.6 },
   castings: { n:'Worm castings', u:'kg', farm:.25, retail:.6, demand:60 },
   feed:     { n:'Animal feed', u:'kg', buy:.62 },
   forage:   { n:'Cut forage', u:'kg' },
@@ -120,19 +123,21 @@ G.PLOT = {
   banana:  { n:'Bananas & plantain', first:40, full:60, out:{ banana:29 }, perennial:1, water:4, thirst:.9 },
   cacao:   { n:'Cacao under banana shade', first:144, full:240, out:{ cacaowet:3.65 }, nurse:{ banana:9, from:40, to:170 }, perennial:1, water:3, thirst:.8, season:[.4,.4,.8,1.5,2,1.6,.6,.4,.6,1.4,1.4,.9] },
   coffee:  { n:'Shade coffee', first:120, full:190, out:{ cherry:7.8 }, perennial:1, water:2.5, thirst:.6, season:[2.6,1.6,.6,0,0,0,0,0,.4,1.6,2.4,2.8] },
-  coconut: { n:'Coconut palms', first:216, full:336, out:{ coconut:17 }, perennial:1, water:3, thirst:.6 }
+  coconut: { n:'Coconut palms', first:216, full:336, out:{ coconut:17 }, perennial:1, water:3, thirst:.6 },
+  grove:   { n:'Food forest', first:36, full:260, out:{ banana:12, cacaowet:1.1, coconut:3, herbs:5 }, perennial:1, water:2, thirst:.35, soil:.95 }
 };
 
 /* ---------- the catalogue ----------
    lines: [text, quantity, unit, unit price, key]. A key means you can supply it yourself (gathered or salvaged). */
 const L = (n, q, u, p, k) => ({ n, q, u, p, k });
-G.CATS = { water:'Water', food:'Food', loop:'Closed loops', power:'Power', house:'Shelter', cash:'Cash crops', work:'Workshop' };
+G.CATS = { water:'Water', food:'Food', loop:'Closed loops', power:'Power', house:'Shelter', cash:'Cash crops', work:'Workshop', auto:'Automation' };
 G.BUILD = {
   /* water */
   weir: { n:'Small dam (weir)', cat:'water', place:'stream', hours:30, h:2, foot:[9,2.4],
     d:'A knee-high wall of stone and sandbags. It gives your pump and turbine a steady pool to drink from.',
     lines:[ L('River stone',40,'bucket',.8,'stone'), L('Sandbags',60,'',.5), L('Cement',4,'bag',9), L('Clay to seal the upstream face',10,'bucket',.5,'clay'), L('Intake screen (a washer drum fits)',1,'',45,'drum'), L('Outlet pipe and valve',1,'set',22) ],
-    tip:'Build it just above a rapid: every metre the stream falls below the dam is free power.', learn:'dam' },
+    tip:'Build it just above a rapid: every metre the stream falls below the dam is free power.', learn:'dam',
+    ups:{ coanda:{ n:'Self-cleaning intake', p:65, h:4, auto:1, d:'A curved steel screen. The water falls through and the leaves slide off.' } } },
   ram: { n:'Ram pump', cat:'water', place:'bank', hours:12, h:1, foot:[1.4,1], pipe:{ text:'Steel drive pipe', p:7, to:'weir' }, pipe2:{ text:'Delivery pipe, 20 mm poly', p:.6, to:'tank' },
     d:'Lifts water uphill day and night with no fuel and no electricity. The falling water does the work.',
     lines:[ L('Brass check valve',1,'',34), L('Waste valve',1,'',30), L('Tees, nipples, gauge',1,'set',38), L('Air chamber, 4 in PVC',1,'',24), L('Sealed inner tube for the air cushion',1,'',5,'tyre'), L('Cement for the base',1,'bag',9) ],
@@ -154,17 +159,22 @@ G.BUILD = {
     d:'Four beds, 20 m². The fastest food you can grow, and the best use of worm castings.',
     lines:[ L('Bamboo edging',8,'pole',2.5,'bamboo'), L('Compost to start',10,'bag',3), L('Seeds',1,'set',8) ],
     tip:'Pick a crop once it is built. Keep it below a water tank and you can add drip lines.', learn:'veg',
-    ups:{ drip:{ n:'Drip lines', p:38, h:4, d:'Waters itself from any tank that stands higher than the beds.' }, mulch:{ n:'Straw mulch', p:6, h:2, d:'Halves weeds and evaporation.' } } },
+    ups:{ drip:{ n:'Drip lines', p:38, h:4, d:'Waters itself from any tank that stands higher than the beds.' }, mulch:{ n:'Straw mulch', p:6, h:2, d:'Halves weeds and evaporation.' }, valve:{ n:'Smart valve and soil probe', p:52, h:2, auto:1, need:'brain', d:'Waters only when the soil asks for it. Needs drip lines and the farm computer. About a third less water.' }, bot:{ n:'Garden robot', p:2650, h:16, auto:1, need:'brain', kwh:.5, d:'An open-source gantry rides over the beds. It sows, waters and weeds. You still pick.' } } },
   coop: { n:'Hen house, 6 hens', cat:'food', place:'ground', hours:22, h:2.4, foot:[4.4,3.4], animals:6,
     d:'About four eggs a hen each week, manure for the worms, and pest control.',
     lines:[ L('Bamboo frame',14,'pole',2.5,'bamboo'), L('Hardware cloth',12,'m',4.5), L('Roofing',4,'sheet',8,'sheet'), L('Hinges, nails, latch',1,'set',12), L('Feeder and drinker',1,'set',10), L('Laying hens',6,'',12) ],
     tip:'Hens need a little protein. Fly larvae and worms can replace half the bought feed.', learn:'hens',
-    ups:{ guard:{ n:'Predator apron and night door', p:28, h:4, d:'Buried mesh keeps opossums and dogs out.' }, more:{ n:'Six more hens', p:72, h:1, d:'Doubles eggs, feed and manure.' } } },
+    ups:{ guard:{ n:'Predator apron and night door', p:28, h:4, d:'Buried mesh keeps opossums and dogs out.' }, more:{ n:'Six more hens', p:72, h:1, d:'Doubles eggs, feed and manure.' }, door:{ n:'Automatic door and feeder', p:135, h:4, auto:1, d:'Opens at dawn, closes at dusk, feeds twice a day. It has its own small solar cell.' } } },
   hutch: { n:'Rabbit hutches', cat:'food', place:'ground', hours:16, h:2, foot:[4,2], animals:4,
     d:'One buck and three does. Quiet, small, and they eat leaves instead of bought grain.',
     lines:[ L('Pallet wood',8,'',4,'pallet'), L('Wire mesh floor',1,'roll',30), L('Roofing',2,'sheet',8,'sheet'), L('Drinkers',1,'set',12), L('Breeding rabbits',4,'',16) ],
     tip:'Rabbits suffer above 30 °C. On the coast, give them shade and moving air.', learn:'rabbits',
     ups:{ shade:{ n:'Shade roof and cross-breeze', p:32, h:6, d:'Removes most of the heat penalty.' }, hedge:{ n:'Mulberry forage hedge', p:25, h:10, d:'Feeds them for free after planting.' } } },
+  goats: { n:'Two milk goats and a kid', cat:'food', place:'ground', hours:24, h:2.4, foot:[6.4,5.2], animals:3,
+    d:'They eat what you would rather not: weeds, hedge, banana leaves. About 26 litres of milk a week.',
+    lines:[ L('Bamboo fence and frame',26,'pole',2.5,'bamboo'), L('Roofing',3,'sheet',8,'sheet'), L('Raised floor from pallets',3,'',4,'pallet'), L('Milking pail, strainer, bell',1,'set',34), L('Milk does',2,'',95), L('Kid',1,'',30) ],
+    tip:'Goats hate rain and wet feet. Give them a dry raised floor and they stay healthy.', learn:'goats',
+    ups:{ hedge:{ n:'Living fence of leucaena and mulberry', p:28, h:10, d:'Feeds them for free after ten weeks.' } } },
   pond: { n:'Tilapia pond, 60 m²', cat:'food', place:'ground', hours:60, h:.8, foot:[11,7],
     d:'Dug by hand, sealed with clay. 120 fingerlings become plate-size in about six months.',
     lines:[ L('Clay to seal',20,'bucket',.5,'clay'), L('Overflow pipe and screen',1,'set',33), L('Lime and starter manure',1,'set',10), L('Fingerlings',120,'',.18) ],
@@ -259,10 +269,39 @@ G.BUILD = {
   shed: { n:'Processing shed', cat:'work', place:'ground', hours:34, h:3, foot:[6,4.4],
     d:'Ferment, dry, roast, grind. The place where a crop doubles in price.',
     lines:[ L('Bamboo frame',12,'pole',2.5,'bamboo'), L('Roofing',10,'sheet',8,'sheet'), L('Fermenting boxes',3,'',18), L('Drying beds',1,'set',30), L('Tables and scale',1,'set',40) ], tip:'Sell fermented and dry cacao, not wet. Sell roasted coffee, not cherry.', learn:'value',
-    ups:{ choco:{ n:'Chocolate kit: small grinder, moulds', p:620, h:4, d:'Turns 1 kg of dry cacao into about 14 bars.' }, roaster:{ n:'Pulper and drum roaster', p:340, h:8, k:'drum', kp:160, d:'A washer drum over a gas ring roasts 3 kg at a time.' }, press:{ n:'Coconut oil press', p:140, h:3, d:'Ten nuts make about one litre.' } } },
+    ups:{ choco:{ n:'Chocolate kit: small grinder, moulds', p:620, h:4, d:'Turns 1 kg of dry cacao into about 14 bars.' }, roaster:{ n:'Pulper and drum roaster', p:340, h:8, k:'drum', kp:160, d:'A washer drum over a gas ring roasts 3 kg at a time.' }, dairy:{ n:'Yogurt corner: pot, thermometer, cloth', p:46, h:2, d:'Turns 4 L of milk into 1 kg of thick strained yogurt. The whey feeds your hens.' }, press:{ n:'Coconut oil press', p:140, h:3, d:'Ten nuts make about one litre.' } } },
   ropeway: { n:'Gravity ropeway', cat:'work', place:'ground', hours:24, h:4, foot:[2.4,2.4], pipe:{ text:'Steel cable, 6 mm', p:1.4, to:'stall' },
     d:'A full crate rolls downhill and pulls the empty one back up. Mountain farms have used them for a century.',
-    lines:[ L('Posts',4,'',10,'log'), L('Cable pulleys',4,'',22,'pulley'), L('Crates',2,'',12), L('Brake and rope',1,'set',38) ], tip:'Place it on the hill, at least 6 m above the road. Halves harvest work.', learn:'pulley' }
+    lines:[ L('Posts',4,'',10,'log'), L('Cable pulleys',4,'',22,'pulley'), L('Crates',2,'',12), L('Brake and rope',1,'set',38) ], tip:'Place it on the hill, at least 6 m above the road. Halves harvest work.', learn:'pulley' },
+  /* automation: one helper at a time, each one takes a real chore off your list */
+  brain: { n:'Farm computer', cat:'auto', place:'ground', hours:8, h:3.4, foot:[1.6,1.4], kwh:.15,
+    d:'A small computer in a dry box with a radio mast. It reads every sensor on the farm and tells you each morning what matters. It works without internet.',
+    lines:[ L('Single-board computer, case and card',1,'set',95), L('LoRa radio gateway',1,'',70), L('Weather sensors',1,'set',48), L('Weatherproof box and fuse',1,'set',32), L('Mast',2,'pole',2.5,'bamboo') ],
+    tip:'Automate a job only after you have done it by hand. Then you know what good looks like.', learn:'auto' },
+  scout: { n:'Crop scout', cat:'auto', place:'ground', hours:5, h:2.6, foot:[1.4,1.4], kwh:.1, need:'brain',
+    d:'A camera on a pole and a phone app that knows sick leaves from healthy ones. It finds pests while they are still few.',
+    lines:[ L('Outdoor cameras',2,'',38), L('Used phone for close-ups',1,'',55), L('Pole',1,'',2.5,'bamboo'), L('Cable and housing',1,'set',22) ],
+    tip:'The app points. You look closer and decide.', learn:'auto' },
+  trike: { n:'Electric cargo trike', cat:'auto', place:'ground', hours:10, h:1.6, foot:[2.8,1.6], kwh:.35,
+    d:'Carries 150 kg to town on sunshine. No more waiting for a ride.',
+    lines:[ L('Used cargo trike frame',1,'',260), L('Hub motor kit',1,'',290), L('Battery, 1 kWh',1,'',240), L('Crates',2,'',12), L('Brakes, lights, tyres',1,'set',75) ],
+    tip:'Charge it at midday, when the panels make more than you can use.', learn:'auto' },
+  pergola: { n:'Solar pergola', cat:'auto', place:'ground', hours:36, h:3.2, foot:[6.4,4.6], kwp:1.6,
+    d:'Panels as a roof over a green, shady place to sit. Power above, vines and cool air below.',
+    lines:[ L('400 W panels',4,'',110), L('Log posts',6,'',10,'log'), L('Bamboo rafters',14,'pole',2.5,'bamboo'), L('Charge controller',1,'',95), L('Cable, fuses, earthing',1,'set',70), L('Climbing beans and passion fruit',1,'set',12) ],
+    tip:'It has no battery of its own. Pair it with one.', learn:'solar' },
+  grove: { n:'Food forest plot', cat:'cash', plot:'grove', place:'plot', hours:46, h:4, foot:[25,25],
+    d:'Tall trees, fruit trees, bananas, cacao, herbs and roots in one plot, planted in layers like a young forest. The soil gets better each year.',
+    lines:[ L('Native timber seedlings',24,'',.8), L('Fruit and cacao seedlings',30,'',1.4), L('Banana suckers',20,'',.9), L('Seeds for ground cover',1,'set',9), L('Compost',10,'bag',3) ],
+    tip:'Plant thickly, then prune hard and leave the cuttings on the ground.', learn:'forest' },
+  kite: { n:'Floating wind turbine', cat:'auto', place:'ground', hours:28, h:2, foot:[3,3], kite:1, need:'brain',
+    d:'A ring of helium holds a small turbine up where the wind is steady. The farm computer reels it in before a storm. Real ones are still prototypes.',
+    lines:[ L('Helium ring and fins',1,'',620), L('Light generator and blades',1,'set',410), L('Tether with power core, 40 m',1,'',190), L('Winch and controller',1,'set',260), L('Cement for the anchor',4,'bag',9) ],
+    tip:'It makes power at night and on cloudy days, exactly when the panels do not.', learn:'solarpunk' },
+  hub: { n:'Village workshop and seed library', cat:'auto', house2:1, place:'ground', hours:130, h:4.6, foot:[8,6],
+    d:'An open room by your land: shared tools, shared seed, a repair bench, and a class every week.',
+    lines:[ L('Bamboo frame',60,'pole',2.5,'bamboo'), L('Log posts',12,'',10,'log'), L('Roofing',22,'sheet',9,'sheet'), L('Benches and shelves from pallets',14,'',4,'pallet'), L('Shared tools',1,'set',380), L('Seed jars and dry store',1,'set',90), L('Solar lights and sockets',1,'set',160) ],
+    tip:'Agree the rules together, write them on the wall, and let the group change them.', learn:'commons' }
 };
 /* Upgrades every house can take */
 G.HOUSEUPS = {
@@ -271,6 +310,7 @@ G.HOUSEUPS = {
   fridge:{ n:'Efficient fridge', p:240, h:1, d:'0.8 kWh a day. Fresh food lasts four times longer.', kwh:.8 },
   tap:{ n:'Kitchen tap from the tank', p:40, h:4, d:'Tank water at the sink. Add a sand filter to drink it.' },
   net:{ n:'Window screens and bed net', p:48, h:3, d:'Fewer mosquitoes, less dengue.' },
+  moss:{ n:'Living roof', p:140, h:22, d:'Moss, ferns and flowers over a membrane. Cooler rooms, softer rain, more wild visitors.' },
   straps:{ n:'Hurricane straps and shutters', p:95, h:10, d:'Ties the roof to the ground.' }
 };
 
@@ -280,6 +320,7 @@ G.RECIPES = [
   { id:'choco', n:'Make chocolate', from:{ cacaodry:1 }, cost:.9, to:{ choco:14 }, h:1.2, up:'choco', note:'Roast, crack, grind 24 h, temper. Sugar and wrappers cost $0.90' },
   { id:'green', n:'Pulp, wash and dry coffee', from:{ cherry:5 }, to:{ green:1 }, h:.3, up:'roaster', note:'Ferment overnight, dry for 10 days' },
   { id:'roast', n:'Roast and bag coffee', from:{ green:1 }, cost:.6, to:{ roast:.82 }, h:.25, up:'roaster', note:'Loses about 18% of its weight' },
+  { id:'yog', n:'Culture and strain yogurt', from:{ milk:4 }, to:{ yogurt:1 }, by:{ whey:3 }, h:.35, up:'dairy', note:'Heat to 85 °C, cool to 43 °C, stir in a spoon of the last batch, keep warm overnight, strain' },
   { id:'oil', n:'Press coconut oil', from:{ coconut:10 }, to:{ oil:1 }, h:.6, up:'press', note:'Dry the grated meat first' }
 ];
 
@@ -309,7 +350,13 @@ G.LEVELS = [
     r:250, rt:'A hotel pays a deposit of' },
   { n:'Self-reliant', d:'Food, water, power and money, all from your own land.', goals:[
     ['80% of your food is your own (last 8 weeks)', S => G.foodShare(S) >= .8], ['Water arrives without carrying it', S => S.wat.auto >= .95], ['Your power covers your needs', S => S.pow.load > .3 && S.pow.served >= .95], ['Twelve weeks in a row, earn more than you spend', S => S.f.streak >= 12 ] ],
-    r:500, rt:'The village asks you to teach. First course fee:' }
+    r:500, rt:'The village asks you to teach. First course fee:' },
+  { n:'The farm that runs itself', d:'Hand the dull jobs to small, repairable machines, one at a time. Keep the decisions.', goals:[
+    ['Build the farm computer', S => G.has(S,'brain')], ['Hand over four daily chores', S => G.autoDone && G.autoDone(S) >= 4], ['Hand over seven daily chores', S => G.autoDone && G.autoDone(S) >= 7], ['Keep the power on for four weeks', S => (S.f.lit || 0) >= 4 ] ],
+    r:600, rt:'A solar co-op pays to copy your plans' },
+  { n:'Solarpunk valley', d:'Technology that serves living things, and a farm that lifts its neighbours too.', goals:[
+    ['Plant a food forest', S => G.has(S,'grove')], ['Sit under a solar pergola', S => G.has(S,'pergola')], ['Open the village workshop', S => G.has(S,'hub')], ['Meet five wild neighbours', S => Object.keys(S.seen || {}).length >= 5 ] ],
+    r:1000, rt:'The valley’s new energy commons elects you treasurer. Seed fund:' }
 ];
 G.has = (S, ...ts) => S.b.some(b => b.done && ts.includes(b.t));
 G.count = (S, t) => S.b.filter(b => b.done && b.t === t).length;
