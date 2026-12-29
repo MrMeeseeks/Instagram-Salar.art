@@ -10,8 +10,10 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 
 - One played day stands for one week of farm work, and a year has 48 weeks. Water and power are counted by the day.
 - Every build has an itemised price ticket. Anything you gather or salvage comes off it.
-- Eight levels run from Arrival to self-reliance. None is locked.
-- The game saves in the browser. Settings has a save code for moving to another device.
+- A path of 41 steps shows one thing to do next, why it matters, and which real book it comes from. Nothing is locked.
+- Ten levels run from Arrival to a farm that runs itself and lifts its valley.
+- The game saves by itself, and has four save slots, a save file and a save code.
+- You cannot get stuck without money: your neighbour always has a day's work.
 
 ## Files
 
@@ -20,18 +22,25 @@ Open `index.html` in a browser. There is no build step and no server. It works o
 | `js/data.js` | Places, prices, builds, crops, recipes and levels. Change numbers here. |
 | `js/sim.js` | Water, power, biology, weather and money. No drawing code. |
 | `js/guide.js` | Field guide articles, diagrams, calculators and source links |
+| `js/story.js` | Books, the path, neighbours' stories, letters, skills, keepsakes, wild animals |
+| `js/paint.js`, `js/maps.js` | Hand-painted textures and surface maps, made in code |
 | `js/world.js` | Terrain, water, sky, grass and trees |
 | `js/models.js` | Buildings, animals, tools |
+| `js/solar.js` | Solarpunk builds, goats, garden robot, living roofs |
+| `js/live.js` | Way-marker, wildlife, floating gauges, the last table |
 | `js/game.js` | Movement, placing, working, saving, the frame loop |
 | `js/ui.js`, `css/style.css` | Screens and styling |
-| `js/audio.js` | Synthesised sound |
+| `js/pages.js` | Hint card, path, bookshelf, journal, saves, settings |
+| `js/audio.js` | Synthesised sound and music |
 | `vendor/three.min.js` | three.js 0.188 (MIT licence) |
 
 Test the simulation with `node test/sim.test.js`. It plays six years in each place.
 
+`node test/bots.js` sends 216 players with twelve different habits through the whole game and reports crashes, broken numbers, pacing and where anyone gets stuck. `node test/bots.js 3` runs 324.
+
 ## Speed
 
-Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, in three levels of detail chosen by size on screen. The ground is cut into tiles with three levels of their own, and building parts smaller than about two pixels are skipped. The frame rate moves the detail up or down while you play. If the browser drops the 3D view, the game saves and offers to restart one setting lower.
+Four graphics settings live at the top of `js/game.js`. Phones start on Light. Only plants in view are drawn, in three levels of detail chosen by size on screen. The ground is cut into tiles with three levels of their own, and building parts smaller than about two pixels are skipped. Buildings in the distance are folded into one shape each. On Automatic, the game steps to lighter graphics if it stays slow for a few seconds. If the browser drops the 3D view, the game opens a new, lighter one in the same spot without reloading.
 
 ## The formulas
 
