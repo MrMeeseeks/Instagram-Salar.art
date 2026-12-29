@@ -93,7 +93,14 @@ G.heapTemp = (S, b) => Math.round(loc(S).temp[G.month(S)] + 34 * clamp(b.heap / 
 
 /* ---------- jobs ---------- */
 const J = G.jobs;
-J.feedSoil = (S, b, k) => { k = k || G.fertBest(S); const q = Math.min(b.t === 'beds' ? 10 : 30, S.inv[k] || 0); if (!k || q < 1 || b.fert > 98) return 0; add(S, k, -q); b.fert = clamp(b.fert + q * G.FERT[k] * (b.t === 'beds' ? 2.2 : .8), 0, 100); if (k !== 'manure') S.f.cast += q; S.f.fed = k; return .4 + q * .03; };
+/* how far a kilo goes depends on the size of the ground: a 625 m2 plot, fed along its rows, needs over five times what the 32 m2 beds do */
+G.area = b => { const f = G.BUILD[b.t].foot; return Math.round(f[0] * f[1]); };
+G.fertGain = (b, k) => G.FERT[k] * (b.t === 'beds' ? 2.2 : .4);
+G.fertNeed = (b, k, to = 100) => Math.max(0, (to - b.fert) / G.fertGain(b, k));
+G.crops = S => S.b.filter(b => b.done && (b.t === 'beds' || G.PLOT[b.t]));
+/* a fair split: every plot gets the same share of what it lacks to be well fed */
+G.fertShare = (S, k, only) => { const l = only ? [only] : G.crops(S), want = l.map(b => G.fertNeed(b, k, 90)), sum = want.reduce((a, v) => a + v, 0), f = sum ? Math.min(1, (S.inv[k] || 0) / sum) : 0, o = {}; l.forEach((b, i) => { o[b.id] = Math.floor(want[i] * f); }); return o; };
+J.feedSoil = (S, b, k, kg) => { k = k || G.fertBest(S); if (!k) return 0; const q = Math.min(kg || (b.t === 'beds' ? 10 : 40), G.fertNeed(b, k), S.inv[k] || 0); if (q < (kg ? .1 : 1)) return 0; add(S, k, -q); b.fert = clamp(b.fert + q * G.fertGain(b, k), 0, 100); if (k !== 'manure') S.f.cast += q; S.f.fed = k; return .4 + q * .03; };
 /* a third of the pond goes to the crops, and clean water comes in */
 J.freshen = (S, b) => { if (b.wq > .93) return 0; const l = nearCrops(S, b, 3), rich = clamp(b.fish / 18, .25, 1.3); for (const c of l) { c.fert = clamp(c.fert + (c.t === 'beds' ? 8 : 4) * rich, 0, 100); c.moist = clamp(c.moist + (c.t === 'beds' ? .35 : .12)); } b.wq = clamp(b.wq + .38); b.sludge *= .85; b.fed3 = l.length; if (l.length) S.f.pondfed = 1; return 1.3; };
 J.muck = (S, b) => { if (b.wq != null) { const q = b.sludge; if (q < 2) return 0; add(S, 'sludge', q); b.sludge = 0; b.wq = clamp(b.wq + .08); return { h: .8, got: { sludge: q } }; } if (b.dirt < .1) return 0; const q = 4 + b.dirt * (b.t === 'coop' ? 1.6 * b.n : 14); add(S, 'manure', q); b.dirt = 0; return { h: .9, got: { manure: q } }; };

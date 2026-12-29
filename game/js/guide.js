@@ -71,7 +71,7 @@ G.GUIDE = [
     ['Black soldier flies', 'A separate bin for the messy scraps. Mature larvae crawl up a ramp and drop into a bucket: 40% protein, free.']], ['fao', 'psu']],
   ['compost', 'Where fertiliser comes from', 'Closed loops', 'You never need to buy it. Food scraps, weeds, manure, fish water and worms all put back what a harvest takes out.', '', '', [
     ['Start with a bin', ['Stand four pallets on edge and wire the corners.', 'Layer it: one part wet and green (peels, weeds, manure), two parts dry and brown (leaves, straw, cardboard).', 'Keep it as damp as a wrung-out sponge.', 'Turn it when the middle cools. Hot and turned: five to eight weeks. Left alone: three months or more.']],
-    ['In this game', 'Cooking, weeding, harvesting and spoiled food all fill your scrap bucket. The bin, the worms and the hens take from it by themselves. You collect what is ready and spread it on a crop.'],
+    ['In this game', 'Cooking, weeding, harvesting and spoiled food all fill your scrap bucket. The bin, the worms and the hens take from it by themselves. You collect what is ready, then slide to choose how many kilos each plot gets. A 625 m² plot needs over five times as much as the beds.'],
     ['Strongest first', 'Worm castings, then pond sludge, compost, biogas slurry, and old manure. Fresh hen manure burns roots, so compost it first.'],
     ['Leave out', 'Meat, fat, dairy, sick plants, and dog or cat waste.']], ['fao']],
   ['pantry', 'Pantry, curing and packing', 'Food', 'A harvest is only half the work. Clean it, cure it, pack it, and it feeds you for months or sells for more.', '', '', [
